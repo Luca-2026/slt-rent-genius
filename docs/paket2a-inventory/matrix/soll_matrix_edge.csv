@@ -1,0 +1,85 @@
+funktion,datei,ist_schutz,soll_recht,soll_aufruferschutz,negativtest
+accept-offer,supabase/functions/accept-offer/index.ts,service_role+jwt_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+admin-create-customer,supabase/functions/admin-create-customer/index.ts,service_role+jwt_check+location_check,customer.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+admin-generate-product-content,supabase/functions/admin-generate-product-content/index.ts,role_check+location_check,cms.edit,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+admin-generate-sales-content,supabase/functions/admin-generate-sales-content/index.ts,role_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+admin-manage-staff,supabase/functions/admin-manage-staff/index.ts,service_role+jwt_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+admin-reset-password,supabase/functions/admin-reset-password/index.ts,service_role+jwt_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+analyze-phone-call,supabase/functions/analyze-phone-call/index.ts,service_role+jwt_check+role_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+auth-email-hook,supabase/functions/auth-email-hook/index.ts,keiner erkannt,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+b2b-chat,supabase/functions/b2b-chat/index.ts,jwt_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+call-daily-digest,supabase/functions/call-daily-digest/index.ts,service_role+jwt_check+cron_auth+role_check+location_check,service_only,cron-secret,ohne Token -> 401; ohne Recht -> 403
+check-public-coupon,supabase/functions/check-public-coupon/index.ts,service_role,coupon.manual,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+complete-test-invoice-credits,supabase/functions/complete-test-invoice-credits/index.ts,service_role+jwt_check+role_check,invoice.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+confirm-reservation,supabase/functions/confirm-reservation/index.ts,service_role+jwt_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+create-b2b-profile,supabase/functions/create-b2b-profile/index.ts,service_role+jwt_check+role_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+decline-credit-limit,supabase/functions/decline-credit-limit/index.ts,service_role+jwt_check+role_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+delete-customer,supabase/functions/delete-customer/index.ts,service_role+jwt_check,customer.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+delivery-protocol-sign,supabase/functions/delivery-protocol-sign/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+deposit-refund-digest,supabase/functions/deposit-refund-digest/index.ts,service_role+cron_auth,refund.entitled,cron-secret,ohne Token -> 401; ohne Recht -> 403
+fonio-call-webhook,supabase/functions/fonio-call-webhook/index.ts,service_role,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+fonio-live-lookup,supabase/functions/fonio-live-lookup/index.ts,service_role+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+generate-delivery-note,supabase/functions/generate-delivery-note/index.ts,service_role+jwt_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+generate-invoice,supabase/functions/generate-invoice/index.ts,service_role+jwt_check+location_check,invoice.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+generate-offer,supabase/functions/generate-offer/index.ts,service_role+jwt_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+generate-rental-protocol,supabase/functions/generate-rental-protocol/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+generate-return-protocol,supabase/functions/generate-return-protocol/index.ts,service_role+jwt_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+generate-timesheet,supabase/functions/generate-timesheet/index.ts,service_role+jwt_check+role_check+location_check,staff.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+geo-address,supabase/functions/geo-address/index.ts,location_check,public,öffentlich + Ratenlimit,über Limit -> 429
+google-reviews,supabase/functions/google-reviews/index.ts,service_role+location_check,public,öffentlich + Ratenlimit,über Limit -> 429
+grant-credit-limit,supabase/functions/grant-credit-limit/index.ts,service_role+jwt_check+role_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+gsc-verify-site,supabase/functions/gsc-verify-site/index.ts,jwt_check+role_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+handle-email-suppression,supabase/functions/handle-email-suppression/index.ts,service_role,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+handle-email-unsubscribe,supabase/functions/handle-email-unsubscribe/index.ts,service_role,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+installment-reminder,supabase/functions/installment-reminder/index.ts,service_role+cron_auth+location_check,invoice.manage,cron-secret,ohne Token -> 401; ohne Recht -> 403
+invite-authorized-person,supabase/functions/invite-authorized-person/index.ts,service_role+jwt_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+mcp,supabase/functions/mcp/index.ts,location_check,public,öffentlich + Ratenlimit,über Limit -> 429
+notify-admin-protocol-signed,supabase/functions/notify-admin-protocol-signed/index.ts,service_role+jwt_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-b2b-registration,supabase/functions/notify-b2b-registration/index.ts,jwt_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-b2b-reservation,supabase/functions/notify-b2b-reservation/index.ts,jwt_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-credit-limit-request,supabase/functions/notify-credit-limit-request/index.ts,service_role+jwt_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-device-return,supabase/functions/notify-device-return/index.ts,service_role+jwt_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-feedback,supabase/functions/notify-feedback/index.ts,service_role+location_check,customer.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-google-indexing,supabase/functions/notify-google-indexing/index.ts,jwt_check+role_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-profile-approval,supabase/functions/notify-profile-approval/index.ts,service_role+jwt_check+role_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-profile-change,supabase/functions/notify-profile-change/index.ts,service_role+jwt_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+notify-todo-list,supabase/functions/notify-todo-list/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+offer-accept,supabase/functions/offer-accept/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+offer-pay,supabase/functions/offer-pay/index.ts,service_role,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+offer-payment-admin,supabase/functions/offer-payment-admin/index.ts,service_role+jwt_check+role_check+finance_scope,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+onsite-b2b-customer,supabase/functions/onsite-b2b-customer/index.ts,service_role+jwt_check+role_check+location_check,customer.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+parse-inquiry-text,supabase/functions/parse-inquiry-text/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+payment-reminder,supabase/functions/payment-reminder/index.ts,service_role+jwt_check+cron_auth+location_check,MANUELL,cron-secret,ohne Token -> 401; ohne Recht -> 403
+preview-transactional-email,supabase/functions/preview-transactional-email/index.ts,keiner erkannt,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+process-email-queue,supabase/functions/process-email-queue/index.ts,service_role,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+public-chat,supabase/functions/public-chat/index.ts,service_role+location_check,public,öffentlich + Ratenlimit,über Limit -> 429
+public-rental-quote,supabase/functions/public-rental-quote/index.ts,service_role+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+rental-cancellation,supabase/functions/rental-cancellation/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+rental-feedback,supabase/functions/rental-feedback/index.ts,service_role+jwt_check+role_check+location_check,customer.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+request-password-reset,supabase/functions/request-password-reset/index.ts,service_role,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+resend-confirmation,supabase/functions/resend-confirmation/index.ts,service_role+jwt_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+resend-inquiry-offer,supabase/functions/resend-inquiry-offer/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+resend-protocol-email,supabase/functions/resend-protocol-email/index.ts,service_role+jwt_check+role_check+location_check,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+sales-delivery-note,supabase/functions/sales-delivery-note/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-admin-message,supabase/functions/send-admin-message/index.ts,service_role+jwt_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-application-email,supabase/functions/send-application-email/index.ts,service_role,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-b2b-welcome,supabase/functions/send-b2b-welcome/index.ts,service_role+jwt_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-contact-email,supabase/functions/send-contact-email/index.ts,location_check,public,öffentlich + Ratenlimit,über Limit -> 429
+send-feedback-voucher,supabase/functions/send-feedback-voucher/index.ts,keiner erkannt,customer.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-inquiry-credit-note,supabase/functions/send-inquiry-credit-note/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-inquiry-email,supabase/functions/send-inquiry-email/index.ts,location_check,public,öffentlich + Ratenlimit,über Limit -> 429
+send-inquiry-invoice,supabase/functions/send-inquiry-invoice/index.ts,service_role+jwt_check+role_check+location_check,invoice.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-inquiry-offer,supabase/functions/send-inquiry-offer/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-inquiry-rejection,supabase/functions/send-inquiry-rejection/index.ts,service_role+jwt_check+role_check+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-invoice-email,supabase/functions/send-invoice-email/index.ts,service_role+jwt_check,invoice.manage,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-location-notice,supabase/functions/send-location-notice/index.ts,service_role+jwt_check+role_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-order-confirmation,supabase/functions/send-order-confirmation/index.ts,service_role+jwt_check+role_check+location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-purchase-inquiry,supabase/functions/send-purchase-inquiry/index.ts,keiner erkannt,public,öffentlich + Ratenlimit,über Limit -> 429
+send-super-admin-report,supabase/functions/send-super-admin-report/index.ts,service_role+cron_auth,MANUELL,cron-secret,ohne Token -> 401; ohne Recht -> 403
+send-transactional-email,supabase/functions/send-transactional-email/index.ts,service_role+jwt_check+location_check,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+send-used-inquiry,supabase/functions/send-used-inquiry/index.ts,location_check,public,öffentlich + Ratenlimit,über Limit -> 429
+sign-booking-worker,supabase/functions/sign-booking-worker/index.ts,service_role+cron_auth+location_check,rental.operate,cron-secret,ohne Token -> 401; ohne Recht -> 403
+sign-booking,supabase/functions/sign-booking/index.ts,service_role+location_check,rental.operate,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+sitemap,supabase/functions/sitemap/index.ts,location_check,MANUELL,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+stripe-webhook,supabase/functions/stripe-webhook/index.ts,service_role+location_check,service_only,JWT + authorize(),ohne Token -> 401; ohne Recht -> 403
+timesheet-reminder,supabase/functions/timesheet-reminder/index.ts,service_role+cron_auth,staff.manage,cron-secret,ohne Token -> 401; ohne Recht -> 403

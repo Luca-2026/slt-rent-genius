@@ -1,0 +1,184 @@
+funktion,argumente,anon_exec,auth_exec,trigger,interne_pruefung,soll_recht,soll_scope,soll_exec,negativtest,src_md5
+adjust_credit_on_invoice_change,,t,t,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,609cd79ac2b0a402fe0ce8eed2d12161
+adjust_product_stock,"_slug text, _location text, _delta integer",f,f,f,f,cms.edit,global,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,da1bb87f96f0ab29ba5400ee1d8c52c8
+adjust_product_stock_delta,"_slug text, _location text, _delta integer",f,f,f,f,cms.edit,global,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,8e6d01f93f2b953a8e0351396ce11f9b
+apply_inquiry_invoice_credit,"p_invoice_id uuid, p_credit_amount numeric, p_reason text",f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,18b85c9262571fb7d54171a82a777331
+apply_material_transfer_stock,,t,t,t,f,stock.correct / rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,df235a0389a96c8d29ffbc4f211e5511
+apply_staff_credit_limit,"_actor uuid, _profile uuid, _amount numeric, _request uuid",f,f,f,t,credit_check.manage / credit_limit.decide,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,4266b415357b2853d9acfa3d5f6f8f82
+approve_onsite_b2b_profile,_profile uuid,f,t,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,91a44364f0f0c3187d00c60b5a242d06
+assert_stripe_refund_execution_capacity,"_intent text, _deposit_id uuid, _credit_id uuid",f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,77931ebab302a480a1010da395cbffb1
+assign_order_code,,t,t,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,c568e9acdab5a208d8a9494c57ca825c
+assign_reservation_order_code,,t,t,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,bf2f837585bed5806a5f7b3ed5daf163
+audit_row_change,,t,t,t,t,permissions.manage / audit.view,global,keiner (Trigger),direkter RPC-Aufruf -> 42501,701a7a5c78da68657c7f91245ccd1f46
+auto_credit_registered_test_invoice,,f,f,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,4d4a93c109d93bdffe9d0dfdf0795f1f
+backfill_allocations,dry_run boolean,f,t,f,t,stock.correct / rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,1e828438fe4cf14e33bb15500cb98f8d
+backfill_revenue_events,,f,f,f,f,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,d177c9830b862c92bf2c52e850f212bb
+begin_rental_checkout,"_link uuid, _version integer, _claim uuid, _request jsonb",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,1b6f381ee3fc5577023547534c1d0001
+bind_signed_rental_handover,,f,f,t,t,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,a9a3e73d2281da69fc58e7eb43ef5959
+block_manual_rental_coupon,"p_coupon uuid, p_reason text",f,t,f,t,coupon.manual,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,517a38b52b039cb399347f459989e57c
+block_rental_coupon,"p_coupon uuid, p_reason text",f,t,f,t,coupon.manual,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,3f50f38957afde118aa73ad76df8c1f7
+can_access_todo_list,"_list_id uuid, _user_id uuid",t,t,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,d0aa6eae60dbe20270e0f5f3f61b551b
+can_approve_rental_payout,_actor uuid,t,t,f,t,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,bf069cf8b3db31e73cb9fe6c61d1bc3b
+can_edit_operations,_user_id uuid,t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,2a142060b3947b35b88d4dbe65ab5c97
+can_issue_rental_coupon,,f,t,f,t,coupon.manual,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,b9b81629bfdeb269af90cee590995c5b
+can_manage_b2b_onboarding,"_actor uuid, _location text",f,t,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,fa6b8b2952333735edcbe627892d361d
+can_manage_credit_checks,_actor uuid,f,t,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,e15eeb1beb30b5acd43226c03036a063
+can_send_rental_return_reminder,"_actor uuid, _location text",f,t,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,a5aa2c68d4264ea1f3e20027234b16cf
+capture_document_revenue,"r jsonb, t text",f,f,f,f,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,3aab72cdfc6a5699477eee102c99914a
+capture_inquiry_revenue,"r jsonb, t text, live boolean",f,f,f,f,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,788fe122035a7df3794999c7a69528fc
+capture_revision_revenue,"r jsonb, t text",f,f,f,f,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,6c89e20a2bd70d9ea688edf012673f1d
+change_rental_inquiry_location,"_inquiry_id uuid, _new_location text",t,t,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,65a7842fdb5c9fafe94334d126c05246
+check_availability,inquiry_id uuid,f,t,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,89228a8413c4cd10e6c2d94bef6b8485
+check_inventory_availability,"_slug text, _location text, _start date, _end date, _exclude_inquiry_id uuid, _exclude_reservation_id uuid",f,t,f,t,stock.correct / rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,644a2fb08bff5cd28c7e0387a4dc1a03
+check_public_rate_limit,"_bucket text, _client_key text, _max_hits integer, _window_seconds integer",f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,4d9c1ecca603245c41da615ee847af2b
+check_rental_coupon,"p_code text, p_kind text, p_order uuid, p_profile uuid",f,f,f,f,coupon.manual,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,b0f5fcef7c26a4906fcfbba45e388441
+check_rental_invoice_refunds,"_inquiry uuid, _gross numeric, _paid numeric",f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,d6f8b9951c6fa8e980fc244ddf984cbf
+claim_rental_checkout,"_link uuid, _version integer, _claim uuid",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,2264780c2d36d85a4f446e7ccfcfb9f9
+claim_rental_return_reminder,"_inquiry uuid, _stage integer, _expected_email text, _no_response boolean",f,t,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,9e566315cf6c5097e26d24b12810d898
+close_expired_rental_inquiries,,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,69b73ab14cb0a4e1cd6d03f1fd16c03e
+close_rental_inquiry_on_invoice,,f,f,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,54cd76ae26ff9fb1cfd64249ce11b7e0
+close_rental_without_protocol,"_inquiry_id uuid, _reason text",f,t,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,db4361fad4922152a05b4dae11e42377
+complete_delivery_signature,"_token_hash text, _signature text, _signer text, _file_url text, _pdf_path text, _signed_at timestamp with time zone",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,f4a808656c8979f391531877bb3d5b4e
+complete_maintenance,"_interval_id uuid, _performed_at date, _hours_at_service numeric, _description text, _parts_replaced text, _cost numeric, _performed_by_name text",f,t,f,t,stock.correct / rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,059f37a00de015d192f81aaf7347864b
+complete_rental_additional_payout,"_id uuid, _reference text",f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,46747765e8af6041c0240d25de15277e
+compute_invoice_due_date,,t,t,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,6dc24a7b17094b05aee0062ce3b865ae
+confirm_b2b_email,_user_id uuid,t,t,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,58de3e5fbd19c74303c48be16647d81e
+confirm_order,"inquiry_id uuid, decisions jsonb",f,t,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,37867f7525f45351d9817aa79d9687cc
+confirm_order_refund_manual,"_id uuid, _actor uuid, _reference text",f,f,f,t,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,3c1ce9b71b2efcbd2b80803ecf69ffd6
+confirm_rental_cancellation,"_inquiry uuid, _actor uuid, _expected timestamp with time zone, _snapshot jsonb",f,f,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,c7b84bb424e9bca397d1ad1962d04fb6
+credit_registered_test_invoice,"_table text, _id uuid",f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,aa0372b346054ad582cd22dd3e7182ca
+crm_find_or_create_from_inquiry,"_kind text, _company text, _name text, _email text, _phone text, _street text, _postal text, _city text, _vat text, _location text",f,f,f,f,customer.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,fb9c473e72db422f72e3c7e836e23062
+decide_rental_additional_payout,"_id uuid, _approve boolean, _note text",f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,46747765e8af6041c0240d25de15277e
+delete_email,"queue_name text, message_id bigint",f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,2cd34cff7c6bdf2db1f6935ec51dc8db
+deposit_payout_verified,"_inquiry uuid, _cents bigint",f,t,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,5bf09da25ea464127f186a388758fd76
+drain_sign_booking_processor,,f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,ec788573a27f6200e078dc07587d7b95
+email_queue_dispatch,,f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,ab641ddc14e0c8ee04a7006d41fb4c06
+email_queue_wake,,f,f,t,f,service_only,global,keiner (Trigger),direkter RPC-Aufruf -> 42501,147c430ea2b50933b3d5db284b5649db
+enforce_time_entry_lock,,f,f,t,t,staff.manage,global,keiner (Trigger),direkter RPC-Aufruf -> 42501,e382ca0c6178f2d92d896a9f30d5ce78
+enqueue_email,"queue_name text, payload jsonb",f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,4483879669e0c80ecb876151dee937d2
+ensure_rental_feedback_invitation,"p_kind text, p_invoice uuid",f,f,f,f,customer.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,be77b90256075d863815dc219961725a
+ensure_repair_list,_location text,t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,2a70124c26ba02ce8ab03110fe1bb18e
+expire_open_offer_link,p_id uuid,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,24fb3bcfcefe54601b25210d4f2cda87
+expire_open_offer_links,,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,0824268c3ec062198d0dc2d6fd3a15ea
+expire_sign_bookings,,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,37c7bb642cb15ea2eeae757f34419a46
+feedback_customer_identity,"p_crm uuid, p_profile uuid, p_email text",f,f,f,f,customer.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,268eaa42f852f96506f58e5a7af38ae4
+finalize_portal_credit_note,p_credit_id uuid,f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,4afeb519dd8ec2c55b199630e9ed7819
+finish_sign_confirmation,"_id uuid, _path text, _url text",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,7749d51536b91b67d038b0725157199c
+generate_inquiry_credit_note_number,,f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,85578f37b501ec69b768da0eb3bf5865
+generate_inquiry_credit_note_number_for,_series text,f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,a5a5ac15eaa5d4472ebd0adf77fe128a
+generate_inquiry_invoice_number,,f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,3214e3cf1fd88c314a9bdef566674e94
+generate_inquiry_invoice_number_for,_series text,f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,c4932bf5cc30a3a34ec7f7dd00988ea7
+generate_inquiry_offer_number,,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,0b069e23dcccc7ebba698c2d0945732c
+generate_invoice_number,,f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,101a152942dab9d1334218f9ce26addf
+generate_offer_number,,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,0b069e23dcccc7ebba698c2d0945732c
+generate_offer_number_for,_series text,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,e28d8538d4650bb9255750084d3bc9ea
+generate_order_code,,f,f,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,ff4bf4a237824fab08dd7479ec876da7
+get_authorized_person_limit,_user_id uuid,t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,3892d8d03b404058e99edeb22f2adc74
+get_authorized_profile_ids,_user_id uuid,t,t,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,3a6bdf159957beeef8e65489e8747d43
+get_b2b_profile_id_for_user,_user_id uuid,t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,7db21662e4a244cd6c875e23ff036def
+get_b2b_profile_locked_fields,_profile_id uuid,f,t,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,f0abd13af97f8ed5b69292b182e418d3
+get_revenue_document,p_event_id text,f,t,f,f,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,8fc1c3d9bea7c0520f287a2a98e0691e
+get_revenue_report,"p_from date, p_to date, p_business text, p_stage text, p_location text, p_segment text, p_category text, p_offset integer",f,t,f,f,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,379ad9ca3e221bdab66619031bea7ea8
+get_user_email,_user_id uuid,f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,2218754f935207b9b633e911dfc4af6b
+guard_b2b_profile_insert,,t,t,t,t,MANUELL,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,8f66c530bf8818916b92f770d54d2dcc
+guard_b2b_reservation_insert,,f,f,t,t,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,0ca2a923b57dc88cd60b5f09c463e8bb
+guard_bank_discount_payments,,f,f,t,f,MANUELL,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,d2b81f6371e16372529463004a35a3d1
+guard_bank_rental_refund_shared,,t,t,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,86ac62befedb5f16eec4f634cf318a0d
+guard_branch_b2b_profile_update,,f,f,t,t,MANUELL,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,59e7197d2f60fb387526bf97e756b365
+guard_cancelled_order_invoice,,t,t,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,bfcb5d5618fc7985aafced3861acf095
+guard_combined_refund_capacity,,t,t,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,1dd60a75d80c0abd10ca76c6da1b9a7e
+guard_coupon_reservation,,t,t,t,f,coupon.manual,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,3a11a1ce273c2615b1e6f1d942b990c8
+guard_credit_note_refund_amount,,t,t,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,886bdd0132bbe9d0ca23cf9cc4aaf93e
+guard_deposit_stripe_payout,,t,t,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,546c0eb34f66babe14dcaf4f01bf9f0b
+guard_direct_rental_refund_finality,,t,t,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,a629e2c42729e079e95dd98bba2e429f
+guard_feedback_coupon_acceptance,,t,t,t,f,coupon.manual,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,2235202ae46647e4e2e742e40203b181
+guard_feedback_coupon_write,,t,t,t,f,coupon.manual,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,1a4df7e49c7defa7552d17a8c35c6fe3
+guard_invoice_after_rental_refund,,t,t,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,fbdefc7e4e117d608ad245df62f55e37
+guard_invoice_refund_completion,,t,t,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,b8a72bab4cd67c63ee706dca36e66bc2
+guard_legacy_refund_after_combined,,t,t,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,2aa0ed84289dd84981989f6061d5c631
+guard_offer_link_decision,,f,f,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,3ad2ccaa253284f40c9c061b97d2b654
+guard_onsite_b2b_approval,,t,t,t,f,MANUELL,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,c45cdc983d98f118a47462f6f0e37c22
+guard_order_refund_insert,,t,t,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,9cad56bc8e04e6539f08385504172588
+guard_rental_order_refund,,t,t,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,7e86f0eab0b983493454cdf28e53f9ac
+guard_rental_refund_basis,,t,t,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,a5b8cd8b01f8d43b4971f66135667c19
+guard_shared_stripe_refund_capacity,,f,f,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,876dcc2317cc324f9ad662a97628adef
+guard_sign_booking_requirements,,f,f,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,712127af83a6d64c01653b47a6c14e11
+guard_sign_inventory,,t,t,t,f,stock.correct / rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,487667ceef61171db0eae7e0ac2e1e97
+guard_sign_list_completion,,f,f,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,8d3d00263b411b51ac457c0a2df52b93
+guard_sign_task_completion,,f,f,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,c761e5ce3b122bd23e6b362fd3e1848d
+has_role,"_user_id uuid, _role app_role",t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,dcfc17cfff0b246634d5df8bf8ceb915
+inherit_inquiry_address_form,,t,t,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,e06ac3f95db4cd2994af6646b93ce565
+is_approved_b2b,_user_id uuid,t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,e08e7af9b4279d078e912737a1487a29
+is_authorized_person,_user_id uuid,t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,6d61b15d4062f060524162eaad4866b2
+is_staff_member,_user_id uuid,t,t,f,f,staff.manage,global,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,54185df23dbfa04aa4f82005674932fb
+is_super_admin,_user_id uuid,t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,842d5daf2315b44c297cd8c5fb7c2741
+issue_manual_rental_coupon,"p_customer uuid, p_percent numeric, p_reason text",f,t,f,t,coupon.manual,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,bf1709dd09cdca31db63ae187d54e7f9
+link_onsite_b2b_profile,"_customer uuid, _user uuid, _actor uuid, _legal_form text",f,f,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,71c13e4f808b5680333db553c3bc2e98
+link_rental_inquiry_to_crm,,f,f,t,f,customer.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,0e25caed07f80220dadfbc3e70d201da
+list_rental_feedback_invitations,,f,t,f,t,customer.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,5ee87cab9e45b567eb7d20c850c711de
+lock_direct_rental_refund_invoice,,t,t,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,75dd4ee8e215d1e9326238e3d7294aa6
+log_admin_login,,t,t,f,t,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,170c386a6c53a7064e88941156eece7d
+log_cash_deposit_payout,,f,f,t,f,refund.entitled,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,89e2888b15310fd152aa6915144b9cf9
+log_cash_payments,,f,f,t,f,cash.view / accounting.datev,global,keiner (Trigger),direkter RPC-Aufruf -> 42501,95949d3bf42e0d41bc03dafa279383d6
+log_permission_change,,f,f,t,f,permissions.manage / audit.view,global,keiner (Trigger),direkter RPC-Aufruf -> 42501,30e4a5ca57761861e6772a8512606e82
+log_return_without_delivery,_inquiry_id uuid,f,t,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,de5fbab24c045e237dbfefc751e6b640
+manual_coupon_action,"p_code text, p_action text, p_kind text, p_order uuid, p_profile uuid, p_offer text, p_until timestamp with time zone",f,f,f,f,coupon.manual,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,acb8fcbc3daa29438cfb91cf625ea418
+mark_deposit_payout_done,_settlement_id uuid,f,t,f,t,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,e2b77f14a809a28eacdb92fdee73d5ab
+mark_overdue_invoices,,t,t,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,7713adf8a38fb1563865a3bfadf9b7aa
+move_to_dlq,"source_queue text, dlq_name text, message_id bigint, payload jsonb",f,f,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,121ff5ca3d6e8e9fe91e278ab48a947a
+offer_link_deadline_by_id,p_id uuid,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,19929882f9ca16e58f442d9bb1519cd0
+onsite_b2b_password_set,_user uuid,f,f,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,04bbb20a47d2ed17a149a60942007c16
+order_confirmed_rental_refunds,_inquiry uuid,f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,358ea25e51c8b07db7d5c458de79acc3
+order_refund_totals,_inquiry uuid,f,t,f,t,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,ac52c49a33cdc36fbdc99814d7297bb0
+read_email_batch,"queue_name text, batch_size integer, vt integer",f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,a50fdee3ce25df11533f1911c03f2e2b
+record_rental_staff_payments,"_id uuid, _actor uuid, _expected_payments jsonb, _expected_version integer, _payments jsonb, _bank_payload jsonb",f,f,f,t,staff.manage,global,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,1aefd5a4f062a58e4679a0d32e67597d
+record_stripe_refund_receipt,"_id text, _intent text, _amount bigint, _currency text, _live boolean, _status text",f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,dd8f11c8329bfaed21092e43dbd62723
+redeem_reserved_rental_coupon,"p_code text, p_kind text, p_order uuid, p_offer text",f,f,f,f,coupon.manual,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,276a2d4be6803f9dbecfc215c0a23656
+reject_credit_limit_approval,_request uuid,f,t,f,t,credit_check.manage / credit_limit.decide,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,55e5b8223097064afdd5a8136e1d80b1
+release_terminal_rental_checkout,"_link uuid, _session text, _claim uuid, _terminal text",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,fd7b38eadf60d19fcf43feb26312ba60
+request_credit_limit_approval,"_profile uuid, _amount numeric",f,t,f,t,credit_check.manage / credit_limit.decide,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,48bd410e2c989099a3c193a6361b04f9
+request_rental_additional_payout,"_credit uuid, _amount integer, _reason text, _recipient text, _iban text",f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,cf9b614b447ca328c8213fe079920a48
+reserve_order_refund,"_id uuid, _inquiry uuid, _actor uuid, _deposit integer, _rent integer, _method text, _allocations jsonb",f,f,f,t,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,6e6677aaea6c7eca778e995b0a918f56
+reserve_rental_coupon,"p_code text, p_kind text, p_order uuid, p_profile uuid, p_offer text, p_until timestamp with time zone",f,f,f,f,coupon.manual,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,bf23768d5a5ab1cf02a84c6711d447eb
+reserve_sign_booking,"_request uuid, _token text, _body jsonb, _permit_token text",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,d08061a40aae863ae26d241f59941473
+reset_invoice_sequence_if_empty,,t,t,t,f,invoice.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,4e374d7d5a4a775d97efcde746e3ed59
+reset_offer_sequence_after_delete,,t,t,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,b3ef32a9daf8c72eed1cccfa1b66a239
+resolve_damage_on_todo_done,,t,t,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,1f15d08686723ff507a10a61867ed316
+revenue_capture_trigger,,f,f,t,f,revenue.location,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,aa2708f3ed555005d8b0f63d59ce270e
+revenue_lines,"items jsonb, payload jsonb, total numeric, business text",f,f,f,f,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,df277f01d9d034998756e8c5aac259fc
+revenue_record,"r jsonb, t text, s text, k text, stamp timestamp with time zone, net numeric, payload jsonb, custom_lines jsonb",f,f,f,f,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,e050281d051795a390ee5733ed70efd2
+revenue_scope,,f,t,f,t,revenue.location,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,cd95bcf054c95e1e636a01c30b422ee9
+save_rental_order_amendment,"_id uuid, _expected integer, _payload jsonb, _note text, _agreed_at timestamp with time zone",f,t,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,9b5607da10726874fe5f5e29d77b38ca
+save_sales_order_amendment,"_id uuid, _expected integer, _payload jsonb, _note text, _agreed_at timestamp with time zone",f,t,f,t,sales.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,651e355f12bd36e764e9b0f2f94f1e19
+select_rental_payment_method,"_id uuid, _offer text, _expected integer, _method text, _payload jsonb",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,fb181a7ec6e5a168701f1023edcb6d94
+set_sign_booking_prepared,"_booking uuid, _prepared boolean, _expected timestamp with time zone",f,t,f,t,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,d1d52b4a4525e4d51070e953aa7f2a3a
+settle_deposit,"_inquiry_id uuid, _deductions jsonb, _payout_method text, _expected_balance numeric, _invoice_id uuid, _payout_date date, _notes text",f,t,f,t,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,52a9cb64e966ecc296c72b8aee751f92
+settle_rental_stripe_receipt,"_event text, _type text, _link uuid, _session text, _intent text, _amount integer, _currency text, _offer text, _version integer",f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,e689d2eb35611ba6c82a2921b64f0386
+settle_rental_stripe_receipt_v2,"_event text, _type text, _link uuid, _session text, _intent text, _amount integer, _currency text, _offer text, _version integer, _claim uuid",f,f,f,f,service_only,global,service_role,direkter RPC-Aufruf -> 42501,ceb3af473de13a3e8571692a7a8e25f0
+sign_booking_payment_state,,t,t,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,b33a1d7c875084baf5ff800ced77d9c1
+sign_calendar_availability,"_location text, _from date, _to date",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,8eb7bfff3186e1bdb82749b9e8851847
+sign_delivery_note,"_note_id uuid, _signature_data text, _agb_accepted boolean",t,t,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,b116d0ff19555cf2bd100351f3f6cc95
+sign_reserved_sets,"_loc text, _start date, _end date",f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,be8e8424b1db01f5e402e82fdd4dc389
+sign_return_protocol,"_protocol_id uuid, _signature_data text",t,t,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,dd94d9dca1669132438093fba15a12b1
+slt_cms_all_claims,,f,f,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,50ca3d63569be3475bfa08346c355221
+slt_cms_inquiry_claims,_row jsonb,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,f032b1bad4e4571f4f365791004c79c9
+slt_cms_reservation_claims,_row jsonb,f,f,f,f,rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,ca82e8ed727c0f7c98d576ac62cf5e0f
+slt_cms_statement_guard,,f,f,t,f,MANUELL,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,9908217d269c17ddd0a17f476cb26c2b
+slt_cms_validate_delta,"_old jsonb, _new jsonb",f,f,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,bdde44573988e293ad79e04ee26f0354
+slt_free_instances,"_product uuid, _location text, _from timestamp with time zone, _to timestamp with time zone, _exclude_inquiry uuid",f,f,f,f,stock.correct / rental.operate,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,6f2a27d6db350769fa1560d933ccc37a
+stamp_inquiry_payments,,t,t,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,e81fa08157a4ed5db78124483e5febfa
+submit_rental_feedback,"p_token text, p_ratings jsonb, p_answers jsonb, p_recommend integer",f,f,f,f,customer.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,c9ba13a8f38146b7dd190d7b4c2c34fd
+sync_b2b_profile_to_crm,,f,f,t,f,customer.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,9b8a1bf42705f5be537e0ec1b9b87fcf
+sync_b2b_reservation_to_inquiry,,f,f,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,8824fb820b6f7d23058ab48bb3724a15
+sync_credit_note_refund,"_credit_id uuid, _intent text, _refund_id text, _status text",f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,b7e4e90924ede278869a0c6bf5071490
+sync_credit_note_refund_v2,"_credit_id uuid, _intent text, _refund_id text, _status text, _amount integer",f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,8f3fa68b5d6c57250fc30115524e2702
+sync_deposit_refund,"_id uuid, _intent text, _refund_id text, _status text, _amount integer",f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,3e0bfeae26ce59b7c15f6fb171aa7147
+sync_inventory_damage,,t,t,t,f,stock.correct / rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,93cf38195d18d6e9e89c8d14ce35ec56
+sync_order_refund,"_id uuid, _intent text, _refund text, _status text, _amount integer",f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,71d2f5236ebcf1b93936f60356b24703
+sync_rental_order_refund,"_basis uuid, _intent text, _refund_id text, _status text, _amount integer",f,f,f,f,refund.entitled,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,05ee2c21a6b1ef29af5ddd12077da545
+sync_sign_booking_tasks,,f,f,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,0570d7a5afaed151aacc65fbc3ed6f81
+sync_single_rental_invoice_receipts,_inquiry uuid,f,f,f,f,invoice.manage,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,5457412869066768a4450efe2674a021
+track_offer_dispatch,,f,f,t,f,rental.operate,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,3c66093721092483338fa25f302b0a32
+update_b2b_profile_with_pending,"_user_id uuid, _company_name text, _legal_form text, _tax_id text, _trade_register_number text, _contact_first_name text, _contact_last_name text, _contact_position text, _contact_phone text, _billing_email text, _street text, _house_number text, _postal_code text, _city text, _assigned_location text",t,t,f,f,MANUELL,location,authenticated + authorize(),anon -> 42501; authenticated ohne Recht -> Exception,00e6596e734c1c4813503348b61dd5c5
+validate_customer_feedback,,t,t,t,f,customer.manage,location,keiner (Trigger),direkter RPC-Aufruf -> 42501,173087f13b0ed659fe6ce66923ac1856
+wake_sign_booking_processor,,t,t,t,f,service_only,global,keiner (Trigger),direkter RPC-Aufruf -> 42501,d181dc3acfe047de66c65f78a03ca71f

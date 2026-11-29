@@ -1,3 +1,4 @@
+import { allowPublicRequest } from "../_shared/publicRateLimit.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { saveRentalInquiry, rentalInquiryLink, serviceClient } from "../_shared/inquiry-store.ts";
 import { previewPublicCoupon } from "../_shared/public-coupon.ts";
@@ -44,6 +45,9 @@ serve(async (req) => {
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Ungültige Anfrage" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   try {
+    if (!(await allowPublicRequest(req, "rental-inquiry", 20, 3600))) {
+      return new Response(JSON.stringify({ error: "Zu viele Anfragen. Bitte später erneut versuchen." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     let body = await req.json();
     const isCart = body && Object.prototype.hasOwnProperty.call(body, "cartRequestId");
     if (isCart) {

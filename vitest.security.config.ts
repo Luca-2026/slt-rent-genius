@@ -4,6 +4,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: [],
-    include: ['tests/selectedSecurityFixes.security.ts', 'tests/serverOnlyFunctions.test.ts'],
+    include: ['tests/selectedSecurityFixes.security.ts', 'tests/serverOnlyFunctions.test.ts', 'tests/permissionPhase1.security.ts'],
   },
 });

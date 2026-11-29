@@ -1513,6 +1513,13 @@
       "when": 1795948237107,
       "tag": "0215_paket2a_phase1_permission_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1795949059459,
+      "tag": "0216_paket2a_phase1_hardening",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { allowPublicRequest } from "../_shared/publicRateLimit.ts";
 import { saveSalesInquiry, salesInquiryLink } from "../_shared/inquiry-store.ts";
 
 const corsHeaders = {
@@ -13,6 +14,9 @@ Deno.serve(async (req) => {
   }
 
   try {
+    if (!(await allowPublicRequest(req, "purchase-inquiry", 20, 3600))) {
+      return new Response(JSON.stringify({ error: "Zu viele Anfragen. Bitte später erneut versuchen." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const body = await req.json();
     const {
       marke, produktkategorie, modell, anzahl, anforderungen,

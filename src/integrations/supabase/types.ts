@@ -4106,6 +4106,7 @@ export type Database = {
         Row: {
           actor_user_id: string | null
           created_at: string
+          db_role: string | null
           id: number
           new_row: Json | null
           old_row: Json | null
@@ -4115,6 +4116,7 @@ export type Database = {
         Insert: {
           actor_user_id?: string | null
           created_at?: string
+          db_role?: string | null
           id?: never
           new_row?: Json | null
           old_row?: Json | null
@@ -4124,6 +4126,7 @@ export type Database = {
         Update: {
           actor_user_id?: string | null
           created_at?: string
+          db_role?: string | null
           id?: never
           new_row?: Json | null
           old_row?: Json | null

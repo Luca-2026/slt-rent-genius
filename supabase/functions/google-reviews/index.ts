@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { allowGlobalBudget } from "../_shared/publicRateLimit.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -40,6 +41,9 @@ serve(async (req) => {
     // Verification mode: resolve the Place ID to its business name/address
     // (no cache, no reviews) so we can confirm the ID belongs to our location.
     if (verify === true) {
+      if (!(await allowGlobalBudget("google-reviews-verify", 10))) {
+        return new Response(JSON.stringify({ error: 'Too many requests' }), { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
       const apiKeyV = Deno.env.get('GOOGLE_PLACES_API_KEY');
       if (!apiKeyV) throw new Error('GOOGLE_PLACES_API_KEY is not configured');
       const res = await fetch(
@@ -84,6 +88,13 @@ serve(async (req) => {
 
     // Cache miss or stale — fetch from Google
     console.log(`Cache miss for ${placeId}, fetching from Google API`);
+
+    if (!(await allowGlobalBudget("google-reviews-refresh", 20))) {
+      if (cached) {
+        return new Response(JSON.stringify({ rating: cached.rating, totalReviews: cached.total_reviews, reviews: cached.reviews }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ error: 'Too many requests' }), { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
 
     const apiKey = Deno.env.get('GOOGLE_PLACES_API_KEY');
     if (!apiKey) {

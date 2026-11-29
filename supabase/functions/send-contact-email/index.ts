@@ -1,3 +1,4 @@
+import { allowPublicRequest } from "../_shared/publicRateLimit.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -35,6 +36,9 @@ serve(async (req) => {
   }
 
   try {
+    if (!(await allowPublicRequest(req, "contact-form", 20, 3600))) {
+      return new Response(JSON.stringify({ error: "Zu viele Anfragen. Bitte später erneut versuchen." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const { firstName, lastName, email, phone, subject, message, location } = await req.json();
 
     if (!firstName || !lastName || !email || !phone || !subject || !message) {
