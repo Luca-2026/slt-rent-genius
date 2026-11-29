@@ -1,0 +1,6 @@
+viewname,options
+local_category_content_public,security_invoker=true
+managed_products_public,
+maintenance_due_overview,security_invoker=true
+b2b_profiles_customer,security_invoker=true
+public_product_prices,

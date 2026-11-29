@@ -1,0 +1,258 @@
+schemaname,tablename,policyname,cmd,roles,qual,with_check,access_class
+public,admin_audit_log,Staff can insert audit rows,INSERT,authenticated,,is_staff_member(auth.uid()),staff_any
+public,admin_audit_log,Super admins can view audit log,SELECT,authenticated,is_super_admin(auth.uid()),,admin
+public,b2b_admin_messages,Admins can manage admin messages,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_admin_messages,Authorized persons can mark as read,UPDATE,public,(b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),(b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),owner_or_b2b
+public,b2b_admin_messages,Authorized persons can view messages,SELECT,public,(b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),,owner_or_b2b
+public,b2b_admin_messages,Profile owner can mark as read,UPDATE,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),owner_or_b2b
+public,b2b_admin_messages,Profile owner can view messages,SELECT,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_authorized_persons,Admins can manage authorized persons,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_authorized_persons,Users can delete own authorized persons,DELETE,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_authorized_persons,Users can insert own authorized persons,INSERT,public,,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),owner_or_b2b
+public,b2b_authorized_persons,Users can update own authorized persons,UPDATE,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_authorized_persons,Users can view own authorized persons,SELECT,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_category_discounts,Admins can manage discounts,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_category_discounts,Staff can view customer discounts,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,b2b_category_discounts,Users can view their own discounts,SELECT,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_customer_prices,Admins can manage all customer prices,ALL,public,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_customer_prices,B2B users can view their own prices,SELECT,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_delivery_note_items,Admins can manage delivery note items,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_delivery_note_items,B2B users can view their own delivery note items,SELECT,public,(delivery_note_id IN ( SELECT b2b_delivery_notes.id FROM b2b_delivery_notes WHERE (b2b_delivery_notes.b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())))),,owner_or_b2b
+public,b2b_delivery_note_items,Operative staff manage delivery note items,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_delivery_notes,Admins can manage delivery notes,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_delivery_notes,Authorized persons can view company delivery notes,SELECT,public,(b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),,owner_or_b2b
+public,b2b_delivery_notes,B2B users can view their own delivery notes,SELECT,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_delivery_notes,Operative staff manage delivery notes,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_delivery_notes,Staff can view delivery notes,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,b2b_instance_allocations,Staff view allocations,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,b2b_instance_hours_log,Operative staff manage hours log,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_instance_hours_log,Staff can view hours log,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,b2b_instance_hours_log,Super admins manage hours log,ALL,authenticated,is_super_admin(auth.uid()),is_super_admin(auth.uid()),admin
+public,b2b_inventory_damages,Staff can create inventory damages,INSERT,authenticated,,"(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",admin
+public,b2b_inventory_damages,Staff can delete inventory damages,DELETE,authenticated,"(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,b2b_inventory_damages,Staff can update inventory damages,UPDATE,authenticated,"(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))","(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",admin
+public,b2b_inventory_damages,Staff can view inventory damages,SELECT,authenticated,"(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,b2b_invoice_items,Admins can manage invoice items,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_invoice_items,Users can view their own invoice items,SELECT,public,(invoice_id IN ( SELECT b2b_invoices.id FROM b2b_invoices WHERE (b2b_invoices.b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())))),,owner_or_b2b
+public,b2b_invoices,Admins can manage invoices,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_invoices,Authorized persons can view company invoices,SELECT,public,((b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)) AND (status <> 'draft'::text)),,owner_or_b2b
+public,b2b_invoices,Users can view their own invoices,SELECT,public,((b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())) AND (status <> 'draft'::text)),,owner_or_b2b
+public,b2b_local_category_content,Admins delete local category content,DELETE,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_local_category_content,Admins insert local category content,INSERT,authenticated,,"has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_local_category_content,Admins select all local category content,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_local_category_content,Admins update local category content,UPDATE,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_local_category_content,Operative staff manage local category content,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_local_category_content,Published readable by all,SELECT,anon authenticated,(is_published = true),,review
+public,b2b_maintenance_intervals,Operative staff manage maintenance intervals,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_maintenance_intervals,Staff can view maintenance intervals,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,b2b_maintenance_intervals,Super admins manage maintenance intervals,ALL,authenticated,is_super_admin(auth.uid()),is_super_admin(auth.uid()),admin
+public,b2b_maintenance_log,Operative staff manage maintenance log,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_maintenance_log,Staff can view maintenance log,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,b2b_maintenance_log,Super admins manage maintenance log,ALL,authenticated,is_super_admin(auth.uid()),is_super_admin(auth.uid()),admin
+public,b2b_managed_product_location_prices,Admins can select all location prices,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_managed_product_location_prices,Operative staff manage location prices,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_managed_product_location_prices,Public can select published location prices,SELECT,anon authenticated,(EXISTS ( SELECT 1 FROM b2b_managed_products p WHERE ((p.id = b2b_managed_product_location_prices.managed_product_id) AND (p.is_published = true)))),,review
+public,b2b_managed_product_location_prices,Super admins can delete location prices,DELETE,authenticated,is_super_admin(auth.uid()),,admin
+public,b2b_managed_product_location_prices,Super admins can insert location prices,INSERT,authenticated,,is_super_admin(auth.uid()),admin
+public,b2b_managed_product_location_prices,Super admins can update location prices,UPDATE,authenticated,is_super_admin(auth.uid()),is_super_admin(auth.uid()),admin
+public,b2b_managed_products,Admins can select all managed products,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_managed_products,Operative staff manage managed products,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_managed_products,Public can select published managed products,SELECT,anon authenticated,(is_published = true),,review
+public,b2b_managed_products,Super admins can delete managed products,DELETE,authenticated,is_super_admin(auth.uid()),,admin
+public,b2b_managed_products,Super admins can insert managed products,INSERT,authenticated,,is_super_admin(auth.uid()),admin
+public,b2b_managed_products,Super admins can update managed products,UPDATE,authenticated,is_super_admin(auth.uid()),is_super_admin(auth.uid()),admin
+public,b2b_offer_items,Admins can manage all offer items,ALL,public,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_offer_items,Authorized persons can view company offer items,SELECT,public,(offer_id IN ( SELECT o.id FROM b2b_offers o WHERE (o.b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)))),,owner_or_b2b
+public,b2b_offer_items,B2B users can view their own offer items,SELECT,public,(offer_id IN ( SELECT b2b_offers.id FROM b2b_offers WHERE (b2b_offers.b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())))),,owner_or_b2b
+public,b2b_offers,Admins can manage all offers,ALL,public,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_offers,Authorized persons can view company offers,SELECT,public,(b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),,owner_or_b2b
+public,b2b_offers,B2B users can view their own offers,SELECT,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_operating_hours_readings,Staff read operating hours,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,b2b_product_instances,Operative staff manage instances,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_product_instances,Staff can view instances,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,b2b_product_instances,Super admins manage instances,ALL,authenticated,is_super_admin(auth.uid()),is_super_admin(auth.uid()),admin
+public,b2b_profiles,Admins can update all profiles,UPDATE,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_profiles,Admins can view all profiles,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_profiles,Authorized persons can view company profile,SELECT,public,(id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),,owner_or_b2b
+public,b2b_profiles,Branch managers update own location profiles,UPDATE,authenticated,"(has_role(auth.uid(), 'niederlassungsleiter'::app_role) AND ((assigned_location IS NULL) OR can_manage_b2b_onboarding(auth.uid(), assigned_location)))","can_manage_b2b_onboarding(auth.uid(), assigned_location)",nl
+public,b2b_profiles,Operative staff read b2b profiles,SELECT,authenticated,can_edit_operations(auth.uid()),,operations
+public,b2b_profiles,Users can insert their own profile,INSERT,authenticated,,(user_id = auth.uid()),owner_or_b2b
+public,b2b_profiles,Users can update limited profile fields,UPDATE,public,"((user_id = auth.uid()) AND (NOT has_role(auth.uid(), 'admin'::app_role)))","((user_id = auth.uid()) AND (NOT has_role(auth.uid(), 'admin'::app_role)) AND (status = ( SELECT f.status FROM get_b2b_profile_locked_fields(b2b_profiles.id) f(status, credit_limit, used_credit, assigned_location, internal_notes, status_changed_by, rejection_reason, vat_id_verified))) AND (credit_limit = ( SELECT f.credit_limit FROM get_b2b_profile_locked_fields(b2b_profiles.id) f(status, credit_limit, used_credit, assigned_location, internal_notes, status_changed_by, rejection_reason, vat_id_verified))) AND (used_credit = ( SELECT f.used_credit FROM get_b2b_profile_locked_fields(b2b_profiles.id) f(status, credit_limit, used_credit, assigned_location, internal_notes, status_changed_by, rejection_reason, vat_id_verified))) AND (NOT (assigned_location IS DISTINCT FROM ( SELECT f.assigned_location FROM get_b2b_profile_locked_fields(b2b_profiles.id) f(status, credit_limit, used_credit, assigned_location, internal_notes, status_changed_by, rejection_reason, vat_id_verified)))) AND (NOT (internal_notes IS DISTINCT FROM ( SELECT f.internal_notes FROM get_b2b_profile_locked_fields(b2b_profiles.id) f(status, credit_limit, used_credit, assigned_location, internal_notes, status_changed_by, rejection_reason, vat_id_verified)))) AND (NOT (status_changed_by IS DISTINCT FROM ( SELECT f.status_changed_by FROM get_b2b_profile_locked_fields(b2b_profiles.id) f(status, credit_limit, used_credit, assigned_location, internal_notes, status_changed_by, rejection_reason, vat_id_verified)))) AND (NOT (rejection_reason IS DISTINCT FROM ( SELECT f.rejection_reason FROM get_b2b_profile_locked_fields(b2b_profiles.id) f(status, credit_limit, used_credit, assigned_location, internal_notes, status_changed_by, rejection_reason, vat_id_verified)))) AND (vat_id_verified = ( SELECT f.vat_id_verified FROM get_b2b_profile_locked_fields(b2b_profiles.id) f(status, credit_limit, used_credit, assigned_location, internal_notes, status_changed_by, rejection_reason, vat_id_verified))))",admin
+public,b2b_profiles,Users can view their own profile,SELECT,public,(user_id = auth.uid()),,owner_or_b2b
+public,b2b_protocol_damages,Customers read own protocol damages,SELECT,authenticated,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_protocol_damages,Staff manage protocol damages,ALL,authenticated,"(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))","(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",admin
+public,b2b_reservations,Admins can delete reservations,DELETE,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_reservations,Admins can manage reservations,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,b2b_reservations,Approved B2B users can create reservations,INSERT,public,,((user_id = auth.uid()) AND is_approved_b2b(auth.uid())),owner_or_b2b
+public,b2b_reservations,Authorized persons can create company reservations,INSERT,public,,((b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)) AND (user_id = auth.uid())),owner_or_b2b
+public,b2b_reservations,Authorized persons can view company reservations,SELECT,public,(b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),,owner_or_b2b
+public,b2b_reservations,Users can delete own pending reservations,DELETE,authenticated,((user_id = auth.uid()) AND (status = 'pending'::text)),,owner_or_b2b
+public,b2b_reservations,Users can update their own reservations,UPDATE,public,(user_id = auth.uid()),((user_id = auth.uid()) AND (NOT (status IS DISTINCT FROM ( SELECT r2.status FROM b2b_reservations r2 WHERE (r2.id = b2b_reservations.id)))) AND (NOT (discounted_price IS DISTINCT FROM ( SELECT r2.discounted_price FROM b2b_reservations r2 WHERE (r2.id = b2b_reservations.id)))) AND (NOT (original_price IS DISTINCT FROM ( SELECT r2.original_price FROM b2b_reservations r2 WHERE (r2.id = b2b_reservations.id)))) AND (NOT (deposit IS DISTINCT FROM ( SELECT r2.deposit FROM b2b_reservations r2 WHERE (r2.id = b2b_reservations.id))))),owner_or_b2b
+public,b2b_reservations,Users can view their own reservations,SELECT,authenticated,((user_id = auth.uid()) AND ((b2b_profile_id IS NULL) OR (b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())) OR (b2b_profile_id IN ( SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)))),,owner_or_b2b
+public,b2b_return_extra_charges,Customers read own extra charges,SELECT,authenticated,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_return_extra_charges,Staff manage extra charges,ALL,authenticated,"(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))","(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",admin
+public,b2b_return_protocol_items,Admins can manage return protocol items,ALL,public,"(EXISTS ( SELECT 1 FROM b2b_return_protocols rp WHERE ((rp.id = b2b_return_protocol_items.return_protocol_id) AND has_role(auth.uid(), 'admin'::app_role))))",,admin
+public,b2b_return_protocol_items,B2B users can view own return protocol items,SELECT,public,(EXISTS ( SELECT 1 FROM b2b_return_protocols rp WHERE ((rp.id = b2b_return_protocol_items.return_protocol_id) AND (rp.b2b_profile_id = get_b2b_profile_id_for_user(auth.uid()))))),,owner_or_b2b
+public,b2b_return_protocol_items,Operative staff manage return protocol items,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_return_protocol_items,Staff can manage return protocol items,ALL,public,"(EXISTS ( SELECT 1 FROM b2b_return_protocols rp WHERE ((rp.id = b2b_return_protocol_items.return_protocol_id) AND has_role(auth.uid(), 'standort_mitarbeiter'::app_role))))",,owner_or_b2b
+public,b2b_return_protocols,Admins can manage return protocols,ALL,public,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,b2b_return_protocols,B2B users can view own return protocols,SELECT,public,(b2b_profile_id = get_b2b_profile_id_for_user(auth.uid())),,owner_or_b2b
+public,b2b_return_protocols,Operative staff manage return protocols,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_return_protocols,Staff can manage return protocols,ALL,public,"has_role(auth.uid(), 'standort_mitarbeiter'::app_role)",,owner_or_b2b
+public,b2b_return_protocols,Staff can view return protocols,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,b2b_transport_orders,Operations update transports,UPDATE,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,b2b_transport_orders,Staff view transports,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,call_digest_log,Staff read digest log,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,cash_journal,Staff read cash journal,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,credit_note_number_counters,Nur Service-Rolle verwaltet Gutschriftnummern,ALL,service_role,true,true,review
+public,credit_note_refunds,staff_read_credit_refunds,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,crm_customers,Admins can delete customers,DELETE,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,crm_customers,Staff can create customers,INSERT,authenticated,,is_staff_member(auth.uid()),staff_any
+public,crm_customers,Staff can update customers,UPDATE,authenticated,is_staff_member(auth.uid()),is_staff_member(auth.uid()),staff_any
+public,crm_customers,Staff can view customers,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,customer_credit_assessments,credit_assessments_manual_insert,INSERT,authenticated,,"(can_manage_credit_checks(auth.uid()) AND (created_by = auth.uid()) AND (source = 'manual_creditsafe'::text) AND ((crm_customer_id IS NULL) OR (EXISTS ( SELECT 1 FROM crm_customers c WHERE ((c.id = customer_credit_assessments.crm_customer_id) AND (c.customer_kind = ANY (ARRAY['business'::text, 'b2b'::text])))))))",owner_or_b2b
+public,customer_credit_assessments,credit_assessments_read,SELECT,authenticated,can_manage_credit_checks(auth.uid()),,owner_or_b2b
+public,customer_feedback,Admins can delete feedback,DELETE,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,customer_feedback,Admins can read feedback,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,customer_feedback,Admins can update feedback,UPDATE,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,customer_feedback,Anyone can submit feedback,INSERT,anon authenticated,,((status = 'new'::text) AND (internal_note IS NULL) AND (voucher_code IS NULL) AND (voucher_sent_at IS NULL) AND (voucher_sent_to IS NULL) AND (google_review_confirmed IS NOT NULL) AND ((customer_email IS NULL) OR ((length(customer_email) <= 255) AND (customer_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text))) AND ((customer_name IS NULL) OR (length(customer_name) <= 200)) AND ((recommend_score IS NULL) OR ((recommend_score >= 0) AND (recommend_score <= 10)))),public
+public,deposit_refund_digest_log,Staff read refund digest log,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,deposit_refunds,Staff can read deposit refunds,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,deposit_settlements,Staff can read deposit settlements,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,email_send_log,Service role can insert send log,INSERT,public,,(auth.role() = 'service_role'::text),review
+public,email_send_log,Service role can read send log,SELECT,public,(auth.role() = 'service_role'::text),,review
+public,email_send_log,Service role can update send log,UPDATE,public,(auth.role() = 'service_role'::text),(auth.role() = 'service_role'::text),review
+public,email_send_state,Service role can manage send state,ALL,public,(auth.role() = 'service_role'::text),(auth.role() = 'service_role'::text),review
+public,email_unsubscribe_tokens,Service role can insert tokens,INSERT,public,,(auth.role() = 'service_role'::text),review
+public,email_unsubscribe_tokens,Service role can mark tokens as used,UPDATE,public,(auth.role() = 'service_role'::text),(auth.role() = 'service_role'::text),review
+public,email_unsubscribe_tokens,Service role can read tokens,SELECT,public,(auth.role() = 'service_role'::text),,review
+public,google_reviews_cache,Anyone can read cached reviews,SELECT,public,true,,review
+public,inquiry_doc_drafts,Staff manage inquiry drafts,ALL,authenticated,is_staff_member(auth.uid()),(is_staff_member(auth.uid()) AND (updated_by = auth.uid())),staff_any
+public,inquiry_invoice_items,inquiry_invoice_items_select_staff,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,inquiry_invoice_items,inquiry_invoice_items_write_staff,ALL,authenticated,is_staff_member(auth.uid()),is_staff_member(auth.uid()),staff_any
+public,inquiry_invoices,inquiry_invoices_delete_admin_draft,DELETE,authenticated,"(has_role(auth.uid(), 'admin'::app_role) AND (status = 'draft'::text))",,admin
+public,inquiry_invoices,inquiry_invoices_insert_staff,INSERT,authenticated,,is_staff_member(auth.uid()),staff_any
+public,inquiry_invoices,inquiry_invoices_select_staff,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,inquiry_invoices,inquiry_invoices_update_staff,UPDATE,authenticated,is_staff_member(auth.uid()),is_staff_member(auth.uid()),staff_any
+public,inquiry_payment_events,Staff can read payment log,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,invoice_number_counters,counters_select_staff,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,job_applications,Anyone can submit job applications,INSERT,anon authenticated,,((status = 'new'::text) AND (internal_notes IS NULL) AND ((length(first_name) >= 1) AND (length(first_name) <= 100)) AND ((length(last_name) >= 1) AND (length(last_name) <= 100)) AND (length(email) <= 255) AND (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text) AND ((length(phone) >= 3) AND (length(phone) <= 50)) AND (length(job_id) <= 100) AND (length(job_title) <= 200) AND ((motivation IS NULL) OR (length(motivation) <= 10000))),public
+public,job_applications,Only admins can update job applications,UPDATE,public,(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role)))),,owner_or_b2b
+public,job_applications,Only admins can view job applications,SELECT,public,(EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role)))),,owner_or_b2b
+public,manual_rental_coupon_events,manual_coupon_events_staff_read,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,manual_rental_coupons,manual_coupon_customer_read,SELECT,authenticated,(b2b_profile_id IN ( SELECT get_b2b_profile_id_for_user(auth.uid()) AS get_b2b_profile_id_for_user UNION SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),,owner_or_b2b
+public,manual_rental_coupons,manual_coupon_staff_read,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,migration_price_log,Admins read migration price log,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,new_machines,Admins can manage new machines,ALL,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,new_machines,Anyone can view active new machines,SELECT,public,(is_active = true),,review
+public,new_machines,Operative staff manage new machines,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,newsletter_subscribers,Admins can manage newsletter subscribers,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,newsletter_subscribers,Anyone can subscribe to newsletter,INSERT,anon authenticated,,((gdpr_consent = true) AND (length(email) <= 255) AND (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text) AND ((source IS NULL) OR (length(source) <= 100))),public
+public,offer_acceptance_links,Staff can view offer acceptances,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,offer_followup_deliveries,Staff read offer delivery history,SELECT,authenticated,"(is_staff_member(auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,offer_followup_settings,Admins read offer followup activation,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,offer_payment_links,Staff can read payment links,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,order_refund_requests,branch_read,SELECT,authenticated,"(can_edit_operations(auth.uid()) AND (has_role(auth.uid(), 'admin'::app_role) OR (EXISTS ( SELECT 1 FROM (staff_profiles s JOIN rental_inquiries i ON ((i.id = order_refund_requests.inquiry_id))) WHERE ((s.user_id = auth.uid()) AND s.is_active AND (slt_stock_location(s.location) = slt_stock_location(i.location)))))))",,admin
+public,phone_calls,Staff read calls,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,phone_calls,Staff update calls,UPDATE,authenticated,is_staff_member(auth.uid()),is_staff_member(auth.uid()),staff_any
+public,product_categories,Admins can manage product categories,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,product_categories,Anyone can view product categories,SELECT,public,true,,review
+public,products,Admins can manage products,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,products,Admins can view all products,SELECT,public,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,products,Anyone can view active products,SELECT,public,(is_active = true),,review
+public,project_requests,Admins can update all requests,UPDATE,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,project_requests,Admins can view all requests,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,project_requests,Approved B2B users can create requests,INSERT,authenticated,,((user_id = auth.uid()) AND is_approved_b2b(auth.uid())),owner_or_b2b
+public,project_requests,Users can update their own requests,UPDATE,authenticated,(user_id = auth.uid()),(user_id = auth.uid()),owner_or_b2b
+public,project_requests,Users can view their own requests,SELECT,authenticated,(user_id = auth.uid()),,owner_or_b2b
+public,rental_additional_payout_events,staff_read_payout_events,SELECT,authenticated,can_edit_operations(auth.uid()),,operations
+public,rental_additional_payouts,staff_read_additional_payouts,SELECT,authenticated,can_edit_operations(auth.uid()),,operations
+public,rental_coupon_events,coupon_events_staff_read,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,rental_feedback_coupons,coupon_customer_read,SELECT,authenticated,(b2b_profile_id IN ( SELECT get_b2b_profile_id_for_user(auth.uid()) AS get_b2b_profile_id_for_user UNION SELECT get_authorized_profile_ids(auth.uid()) AS get_authorized_profile_ids)),,owner_or_b2b
+public,rental_feedback_coupons,coupon_staff_read,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,rental_inquiries,Admins can insert rental inquiries,INSERT,authenticated,,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",admin
+public,rental_inquiries,Staff and admins can update rental inquiries,UPDATE,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))","(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",admin
+public,rental_inquiries,Staff and admins can view rental inquiries,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,rental_inquiries,Super admins can delete rental inquiries,DELETE,authenticated,is_super_admin(auth.uid()),,admin
+public,rental_inquiry_events,Staff view inquiry events,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,rental_order_confirmation_deliveries,staff_read_confirmation_deliveries,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,rental_order_refunds,staff_read,SELECT,authenticated,can_edit_operations(auth.uid()),,operations
+public,rental_order_revisions,staff_read_order_revisions,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,rental_payment_incentive_settings,staff_read_rental_payment_incentive,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,rental_payout_approvers,approvers_read_self,SELECT,authenticated,(user_id = auth.uid()),,owner_or_b2b
+public,rental_refund_bases,staff_read,SELECT,authenticated,can_edit_operations(auth.uid()),,operations
+public,rental_return_reminders,reminder_read,SELECT,authenticated,"(EXISTS ( SELECT 1 FROM rental_inquiries i WHERE ((i.id = rental_return_reminders.rental_inquiry_id) AND can_send_rental_return_reminder(auth.uid(), i.location))))",,owner_or_b2b
+public,revenue_events,revenue_events_read,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_super_admin(auth.uid()) OR (has_role(auth.uid(), 'niederlassungsleiter'::app_role) AND (location IN ( SELECT revenue_branch(s.location) AS revenue_branch FROM staff_profiles s WHERE ((s.user_id = auth.uid()) AND (s.is_active = true))))))",,admin
+public,sales_article_costs,Admins manage sales costs,ALL,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,sales_article_costs,Staff can read sales costs,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,sales_delivery_notes,sales_delivery_staff_read,SELECT,authenticated,can_edit_operations(auth.uid()),,operations
+public,sales_inquiries,Admins can insert sales inquiries,INSERT,authenticated,,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",admin
+public,sales_inquiries,Staff and admins can update sales inquiries,UPDATE,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))","(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",admin
+public,sales_inquiries,Staff and admins can view sales inquiries,SELECT,authenticated,"(has_role(auth.uid(), 'admin'::app_role) OR is_staff_member(auth.uid()))",,admin
+public,sales_inquiries,Super admins can delete sales inquiries,DELETE,authenticated,is_super_admin(auth.uid()),,admin
+public,sales_order_revisions,staff_read_sales_revisions,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,sign_bookings,sign_booking_staff_read,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,sign_permit_uploads,sign_permit_staff_read,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,staff_material_transfers,Owner or admin can delete material transfers,DELETE,authenticated,"((created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,staff_material_transfers,Staff can create material transfers,INSERT,authenticated,,(is_staff_member(auth.uid()) AND (created_by = auth.uid())),staff_any
+public,staff_material_transfers,Staff can update material transfers,UPDATE,authenticated,is_staff_member(auth.uid()),,staff_any
+public,staff_material_transfers,Staff can view material transfers,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,staff_profiles,Admins can manage staff profiles,ALL,public,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,staff_profiles,Staff can view own profile,SELECT,public,(user_id = auth.uid()),,owner_or_b2b
+public,staff_time_entries,Staff delete own time entries,DELETE,authenticated,"((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,staff_time_entries,Staff insert own time entries,INSERT,authenticated,,((user_id = auth.uid()) AND is_staff_member(auth.uid())),staff_any
+public,staff_time_entries,Staff update own time entries,UPDATE,authenticated,"((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))","((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",admin
+public,staff_time_entries,Staff view own time entries,SELECT,authenticated,"((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,staff_timesheet_reminders,Staff view own timesheet reminders,SELECT,authenticated,"((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,staff_timesheets,Staff insert own timesheets,INSERT,authenticated,,((user_id = auth.uid()) AND is_staff_member(auth.uid())),staff_any
+public,staff_timesheets,Staff update own timesheets,UPDATE,authenticated,"((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))","((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",admin
+public,staff_timesheets,Staff view own timesheets,SELECT,authenticated,"((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,staff_todo_comments,Author or admin can delete todo comments,DELETE,authenticated,"((author_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,staff_todo_comments,Author or admin can update todo comments,UPDATE,authenticated,"((author_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))",,admin
+public,staff_todo_comments,Staff can view todo comments,SELECT,authenticated,"can_access_todo_list(list_id, auth.uid())",,owner_or_b2b
+public,staff_todo_comments,Staff can write todo comments,INSERT,authenticated,,"(can_access_todo_list(list_id, auth.uid()) AND (author_id = auth.uid()))",owner_or_b2b
+public,staff_todo_items,Staff can create todo items,INSERT,authenticated,,"can_access_todo_list(list_id, auth.uid())",owner_or_b2b
+public,staff_todo_items,Staff can delete todo items,DELETE,authenticated,"can_access_todo_list(list_id, auth.uid())",,owner_or_b2b
+public,staff_todo_items,Staff can update todo items,UPDATE,authenticated,"can_access_todo_list(list_id, auth.uid())",,owner_or_b2b
+public,staff_todo_items,Staff can view todo items,SELECT,authenticated,"can_access_todo_list(list_id, auth.uid())",,owner_or_b2b
+public,staff_todo_lists,Owner or admin can delete todo lists,DELETE,authenticated,"(is_staff_member(auth.uid()) AND ((created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)))",,admin
+public,staff_todo_lists,Staff can create todo lists,INSERT,authenticated,,(is_staff_member(auth.uid()) AND (created_by = auth.uid())),staff_any
+public,staff_todo_lists,Staff can update relevant todo lists,UPDATE,authenticated,"(is_staff_member(auth.uid()) AND ((status <> 'draft'::text) OR (created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)))",,admin
+public,staff_todo_lists,Staff can view todo lists,SELECT,authenticated,"(is_staff_member(auth.uid()) AND ((status <> 'draft'::text) OR (created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)))",,admin
+public,staff_todo_lists,credit_tasks_admin_only,ALL,authenticated,"((credit_profile_id IS NULL) OR has_role(auth.uid(), 'admin'::app_role))","((credit_profile_id IS NULL) OR has_role(auth.uid(), 'admin'::app_role))",admin
+public,suppressed_emails,Service role can insert suppressed emails,INSERT,public,,(auth.role() = 'service_role'::text),review
+public,suppressed_emails,Service role can read suppressed emails,SELECT,public,(auth.role() = 'service_role'::text),,review
+public,test_order_registry,test_registry_admin_read,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,text_blocks,Operations can insert text blocks,INSERT,authenticated,,can_edit_operations(auth.uid()),operations
+public,text_blocks,Operations can update text blocks,UPDATE,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,text_blocks,Staff can read text blocks,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,timesheet_lock_overrides,Admins manage lock overrides,ALL,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,timesheet_lock_overrides,Staff can view lock overrides,SELECT,authenticated,is_staff_member(auth.uid()),,staff_any
+public,used_machines,Admins can manage used machines,ALL,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,used_machines,Anyone can view available used machines,SELECT,public,((status = 'available'::text) OR (status = 'reserved'::text)),,review
+public,used_machines,Operative staff manage used machines,ALL,authenticated,can_edit_operations(auth.uid()),can_edit_operations(auth.uid()),operations
+public,user_roles,Admins can manage roles,ALL,authenticated,"has_role(auth.uid(), 'admin'::app_role)","has_role(auth.uid(), 'admin'::app_role)",admin
+public,user_roles,Admins can view all roles,SELECT,authenticated,"has_role(auth.uid(), 'admin'::app_role)",,admin
+public,user_roles,Users can view their own roles,SELECT,authenticated,(user_id = auth.uid()),,owner_or_b2b
+storage,objects,Active branch managers read customer document PDFs,SELECT,authenticated,"((bucket_id = 'b2b-invoices'::text) AND has_role(auth.uid(), 'niederlassungsleiter'::app_role) AND (EXISTS ( SELECT 1 FROM staff_profiles s WHERE ((s.user_id = auth.uid()) AND (s.is_active = true)))))",,nl
+storage,objects,Admins can delete invoices,DELETE,public,"((bucket_id = 'b2b-invoices'::text) AND has_role(auth.uid(), 'admin'::app_role))",,admin
+storage,objects,Admins can delete product images,DELETE,authenticated,"((bucket_id = 'product-images'::text) AND has_role(auth.uid(), 'admin'::app_role))",,admin
+storage,objects,Admins can update invoices,UPDATE,public,"((bucket_id = 'b2b-invoices'::text) AND has_role(auth.uid(), 'admin'::app_role))",,admin
+storage,objects,Admins can update product images,UPDATE,authenticated,"((bucket_id = 'product-images'::text) AND has_role(auth.uid(), 'admin'::app_role))",,admin
+storage,objects,Admins can upload brand assets,INSERT,public,,"((bucket_id = 'brand-assets'::text) AND has_role(auth.uid(), 'admin'::app_role))",admin
+storage,objects,Admins can upload invoices,INSERT,public,,"((bucket_id = 'b2b-invoices'::text) AND has_role(auth.uid(), 'admin'::app_role))",admin
+storage,objects,Admins can upload product images,INSERT,authenticated,,"((bucket_id = 'product-images'::text) AND has_role(auth.uid(), 'admin'::app_role))",admin
+storage,objects,Admins can upload to b2b-documents,INSERT,authenticated,,"((bucket_id = 'b2b-documents'::text) AND has_role(auth.uid(), 'admin'::app_role))",admin
+storage,objects,Admins can view all documents,SELECT,authenticated,"((bucket_id = 'b2b-documents'::text) AND has_role(auth.uid(), 'admin'::app_role))",,admin
+storage,objects,Anyone can upload application documents,INSERT,public,,((bucket_id = 'bewerbungen'::text) AND (POSITION(('..'::text) IN (name)) = 0) AND (lower(name) ~ '\.(pdf|doc|docx)$'::text)),review
+storage,objects,Only admins can view application documents,SELECT,public,((bucket_id = 'bewerbungen'::text) AND (EXISTS ( SELECT 1 FROM user_roles WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))),,owner_or_b2b
+storage,objects,Operative staff delete product images,DELETE,authenticated,((bucket_id = 'product-images'::text) AND can_edit_operations(auth.uid())),,operations
+storage,objects,Operative staff update product images,UPDATE,authenticated,((bucket_id = 'product-images'::text) AND can_edit_operations(auth.uid())),,operations
+storage,objects,Operative staff upload brand assets,INSERT,authenticated,,((bucket_id = 'brand-assets'::text) AND can_edit_operations(auth.uid())),operations
+storage,objects,Operative staff upload product images,INSERT,authenticated,,((bucket_id = 'product-images'::text) AND can_edit_operations(auth.uid())),operations
+storage,objects,Staff can upload protocol damage photos for active customers,INSERT,authenticated,,((bucket_id = 'b2b-documents'::text) AND ((storage.foldername(name))[1] = 'protocol-damages'::text) AND is_staff_member(auth.uid()) AND (EXISTS ( SELECT 1 FROM b2b_profiles p WHERE ((p.id)::text = (storage.foldername(objects.name))[2])))),staff_any
+storage,objects,Staff read own timesheet pdfs,SELECT,authenticated,"((bucket_id = 'timesheets'::text) AND (((storage.foldername(name))[1] = (auth.uid())::text) OR has_role(auth.uid(), 'admin'::app_role)))",,admin
+storage,objects,Users can download their own invoices,SELECT,public,"((bucket_id = 'b2b-invoices'::text) AND (((storage.foldername(name))[2] IN ( SELECT (b2b_profiles.id)::text AS id FROM b2b_profiles WHERE (b2b_profiles.user_id = auth.uid()))) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'buchhaltung'::app_role) OR has_role(auth.uid(), 'standort_mitarbeiter'::app_role)))",,admin
+storage,objects,Users can upload their own documents,INSERT,authenticated,,((bucket_id = 'b2b-documents'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text)),owner_or_b2b
+storage,objects,Users can view their own documents,SELECT,authenticated,((bucket_id = 'b2b-documents'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text)),,owner_or_b2b
+storage,objects,sign_permit_staff_download,SELECT,authenticated,((bucket_id = 'sign-permits'::text) AND is_staff_member(auth.uid())),,staff_any
