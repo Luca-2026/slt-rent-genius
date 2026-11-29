@@ -4102,6 +4102,110 @@ export type Database = {
           },
         ]
       }
+      permission_audit_log: {
+        Row: {
+          actor_user_id: string | null
+          created_at: string
+          id: number
+          new_row: Json | null
+          old_row: Json | null
+          operation: string
+          table_name: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          created_at?: string
+          id?: never
+          new_row?: Json | null
+          old_row?: Json | null
+          operation: string
+          table_name: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          created_at?: string
+          id?: never
+          new_row?: Json | null
+          old_row?: Json | null
+          operation?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
+      permission_catalog: {
+        Row: {
+          admin_only: boolean
+          amount_limited: boolean
+          created_at: string
+          description: string
+          key: string
+          scope: string
+        }
+        Insert: {
+          admin_only?: boolean
+          amount_limited?: boolean
+          created_at?: string
+          description: string
+          key: string
+          scope: string
+        }
+        Update: {
+          admin_only?: boolean
+          amount_limited?: boolean
+          created_at?: string
+          description?: string
+          key?: string
+          scope?: string
+        }
+        Relationships: []
+      }
+      permission_overrides: {
+        Row: {
+          amount_limit: number | null
+          created_at: string
+          effect: string
+          granted_by: string | null
+          id: string
+          location: string | null
+          permission_key: string
+          reason: string
+          revoked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_limit?: number | null
+          created_at?: string
+          effect: string
+          granted_by?: string | null
+          id?: string
+          location?: string | null
+          permission_key: string
+          reason: string
+          revoked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_limit?: number | null
+          created_at?: string
+          effect?: string
+          granted_by?: string | null
+          id?: string
+          location?: string | null
+          permission_key?: string
+          reason?: string
+          revoked_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "permission_overrides_permission_key_fkey"
+            columns: ["permission_key"]
+            isOneToOne: false
+            referencedRelation: "permission_catalog"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
       phone_calls: {
         Row: {
           ai_priority: string | null
@@ -5350,6 +5454,32 @@ export type Database = {
         }
         Relationships: []
       }
+      role_permission_grants: {
+        Row: {
+          amount_limit: number | null
+          permission_key: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Insert: {
+          amount_limit?: number | null
+          permission_key: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          amount_limit?: number | null
+          permission_key?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permission_grants_permission_key_fkey"
+            columns: ["permission_key"]
+            isOneToOne: false
+            referencedRelation: "permission_catalog"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
       sales_article_costs: {
         Row: {
           article_id: string
@@ -5893,6 +6023,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      staff_account_flags: {
+        Row: {
+          is_test_account: boolean
+          note: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          is_test_account?: boolean
+          note?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          is_test_account?: boolean
+          note?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      staff_location_assignments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          is_home: boolean
+          location: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          is_home?: boolean
+          location: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          is_home?: boolean
+          location?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       staff_material_transfers: {
         Row: {

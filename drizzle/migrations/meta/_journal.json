@@ -1506,6 +1506,13 @@
       "when": 1795946770764,
       "tag": "0214_restrict_stock_email_queue_helpers_to_server",
       "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1795948237107,
+      "tag": "0215_paket2a_phase1_permission_foundation",
+      "breakpoints": true
     }
   ]
 }
