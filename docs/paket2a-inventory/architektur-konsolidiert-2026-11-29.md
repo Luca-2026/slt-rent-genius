@@ -121,3 +121,9 @@ Nachweise: `docs/paket2a-inventory/policies.csv` (Klasse review, Zeilen 45–232
 
 Auftraggeber: Konto ist ein Testaccount. Es bleibt unverändert bestehen (keine Kontenänderung).
 Soll für Phase 1: als Testkonto kennzeichnen; die Admin-Rechte bleiben wirksam, solange nicht anders entschieden. Risiko: Testkonto mit vollen Admin-Rechten auf der produktiven Instanz. Abnahme: Testkonto ist in Rechteverwaltung und Audit eindeutig als Test gekennzeichnet; Testvorgänge laufen über die bestehende Testkunden-/Testrechnungsneutralisierung.
+
+## Nachtrag 29.11.2026 – Entscheidung Profil ohne Standort
+
+Auftraggeber: Das aktive Standortmitarbeiterprofil ohne Standort soll standortübergreifend arbeiten. Keine Kontenänderung jetzt.
+Soll für Phase 1: Im Backfill werden alle drei Standorte (Krefeld, Mülheim an der Ruhr, Bonn) ausdrücklich zugewiesen. „Kein Standort“ bedeutet nie automatisch „alle“. Der Heimatstandort bleibt offen, bis er festgelegt ist. Die Fail-closed-Regel für künftige Profile ohne Standort bleibt bestehen.
+Abnahme: Nach dem Backfill hat das Profil drei ausdrückliche Standortzuweisungen. Ein neues Testprofil ohne Zuweisung sieht keine standortgebundenen Daten.
