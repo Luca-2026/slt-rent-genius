@@ -116,3 +116,8 @@ Gegenstand: die sieben am 29.11. gesperrten Funktionen (Bestandsänderung, E-Mai
 ## Technische Details
 
 Nachweise: `docs/paket2a-inventory/policies.csv` (Klasse review, Zeilen 45–232, 247), `edge_functions.csv`, `supabase/config.toml` (verify_jwt=false für auth-email-hook, google-reviews, preview-transactional-email), Live-Abfrage `pg_policies` 235/22, `user_roles`↔`staff_profiles`.
+
+## Nachtrag 29.11.2026 – Entscheidung Admin-Konto ohne Profil
+
+Auftraggeber: Konto ist ein Testaccount. Es bleibt unverändert bestehen (keine Kontenänderung).
+Soll für Phase 1: als Testkonto kennzeichnen; die Admin-Rechte bleiben wirksam, solange nicht anders entschieden. Risiko: Testkonto mit vollen Admin-Rechten auf der produktiven Instanz. Abnahme: Testkonto ist in Rechteverwaltung und Audit eindeutig als Test gekennzeichnet; Testvorgänge laufen über die bestehende Testkunden-/Testrechnungsneutralisierung.
