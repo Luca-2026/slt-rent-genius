@@ -65,6 +65,8 @@ Erzeugt aus dem Live-Katalog (`catalog.sql`) und dem Quellstand. Rohdaten: CSV-D
 
 ## Sicherheitsbefund (dringend, nicht behoben)
 
+**Nachtrag 29.11.2026:** Die separat freigegebene Sicherheitskorrektur wurde für die sieben Bestands-/E-Mail-Hilfsfunktionen live angewendet und lesend verifiziert; unten steht der historische Erstbefund. `delete_email` war bei der erneuten Live-Prüfung bereits gesperrt. `mark_overdue_invoices` wurde nicht geändert. Details: [Sicherheitskorrektur](security-fix-2026-11-29.md).
+
 Diese SECURITY-DEFINER-Funktionen sind für anonyme und angemeldete Aufrufer ausführbar und prüfen den Aufrufer nicht:
 
 - `adjust_product_stock`, `adjust_product_stock_delta`: ändern CMS-Bestand je Standort.

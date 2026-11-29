@@ -56,3 +56,4 @@
 - Refund overview totals use authoritative remaining claims and complete payout evidence; provisional receipt surplus never becomes executable rent credit or an asserted final total.
 - Public full catalogues use bounded UUID/composite-key pagination with exact counts and two matching complete content reads; this detects truncation/churn without claiming an MVCC snapshot. Unknown/expired catalogue freshness never revives static articles.
 - CMS URL history is captured by a prepared-only atomic article trigger and resolved through current published UUID/location routes; existing legacy generators consume the same resolver after separate activation, preserving current-route precedence and private-data isolation.
+- Stock adjustment, user-email lookup and mail-queue helper RPCs are server-only (revoke PUBLIC, anon and authenticated EXECUTE); protected definer callers retain owner access, preventing direct API bypasses.

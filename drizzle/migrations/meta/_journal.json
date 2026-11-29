@@ -1499,6 +1499,13 @@
       "when": 1795880521589,
       "tag": "0213_cms_quantity_atomic_availability_hotfix",
       "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1795946770764,
+      "tag": "0214_restrict_stock_email_queue_helpers_to_server",
+      "breakpoints": true
     }
   ]
 }

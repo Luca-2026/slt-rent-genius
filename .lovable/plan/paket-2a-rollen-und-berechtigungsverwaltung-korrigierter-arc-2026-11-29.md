@@ -1,6 +1,6 @@
 # Paket 2A – Rollen- und Berechtigungsverwaltung (korrigierter Architekturplan zur Freigabe)
 
-Nur Plan. Keine Code-, DB-, Rechte-, Edge- oder Publish-Änderung, bis du freigibst.
+Nur Plan für die Enterprise-Rollenverwaltung. Separat am 29.11.2026 freigegeben ist ausschließlich die Sperrung der ungeschützten Bestands-/E-Mail-Hilfsfunktionen für Nichtserver-Aufrufer; keine Rollenimplementierung oder Veröffentlichung.
 
 ## 1. Lesend belegter Ist-Stand (29.11.2026)
 
@@ -39,11 +39,12 @@ Wichtige Grenze: Die Zahlen sind vollständig gezählt, aber noch nicht Zeile f�
 - Mehrere Standorte sind individuell zuweisbar, der Heimatstandort ist getrennt geführt.
 - Preise und Rabatte nur innerhalb der bestehenden Regeln.
 - B2B-Freischaltung ist ein Zusatzrecht und erhöht nie automatisch das Kreditlimit.
-- Kreditlimit und Kauf auf Rechnung entscheidet der Admin; Mitarbeitende beantragen.
+- Kreditlimitfreigabe durch die Niederlassungsleitung am berechtigten Standort bis einschließlich 2.000 € bleibt erhalten; darüber entscheidet Admin. Mitarbeitende beantragen. Kauf auf Rechnung bleibt gesondert geschützt.
 - NL sieht Standortumsätze, Mitarbeitende optional; EK und Margen sind ein eigenes Recht.
 - CMS und Produktverwaltung als Zusatzrecht; Veröffentlichung nur Admin.
 - Rollen- und Rechteverwaltung nur Admin, ohne Selbsteskalation.
 - Rückgabe ohne Protokoll nur Superadmin, mit Pflichtbegründung und Audit (wie heute).
+- Superadmin wird als eigene Standardrolle geplant, ausschließlich für Benedikt und Luca. Geschützte Nutzer-IDs werden vor Backfill eindeutig bestätigt; keine E-Mail-/Namensliste als Autorisierung, keine Rollenzuweisung durch diese Planänderung.
 
 ## 3. Zielarchitektur
 
@@ -115,7 +116,8 @@ auth.uid ──────────┼── access_role_members (Custom-Rol
 | cost.view (EK/Marge) | – | optional ★ | optional ★ | – | G |
 | location.change, b2b.activate, credit.check, coupon.issue, inventory.correct | optional ★ | wie heute | – | – | G |
 | credit_limit.request | S ★ | S | – | – | G |
-| credit_limit.decide, invoice_terms.grant | – | – ★ | – | – | G |
+| credit_limit.decide | – | S bis einschließlich 2.000 € (unverändert) | – | – | G |
+| invoice_terms.grant | – | bestehender geschützter Prozess | – | – | G |
 | payout.special | – | – | – | – | Admin + Freigeberliste |
 | cms.edit | optional ★ | optional ★ | – | – | G |
 | cms.publish, settings.*, access.manage, customer.delete_final, site.publish | – | – | – | – | G |
@@ -124,7 +126,7 @@ auth.uid ──────────┼── access_role_members (Custom-Rol
 
 S = eigene Standorte, G = global.
 
-★ Kreditlimit: Heute darf die NL bis 2.000 € entscheiden (Memory). Deine neue Entscheidung „Admin entscheidet“ widerspricht dem. Das ist offene Entscheidung 1.
+Kreditlimitentscheidung geklärt am 29.11.2026: bestehende NL-Freigabe bis einschließlich 2.000 € bleibt; keine Rechteverengung. Superadmin-Abgrenzung ist dagegen eine separat abzunehmende Rechteänderung: normale Admins verlieren Superadmin-Sonderaktionen, Benedikt und Luca behalten sie nach geschütztem Backfill. `is_super_admin` prüft dann die eigene Rolle serverseitig; ein Rollback darf diesen Entzug nicht durch den bisherigen Admin-Alias aufheben.
 
 ## 6. Phasen mit GO/NO-GO
 
@@ -160,16 +162,17 @@ S = eigene Standorte, G = global.
 - Äquivalenz alt/neu zu 100 % vor Phase 2.
 - Negativtests: fremder Standort, Deny vor Allow, Standort-Deny gegen globales Allow, inaktiv, ohne Standort, Selbstvergabe, letzte-Admin-Sperre, Grenze überschritten, abgelaufene Sitzung nach Entzug (nächster Request 403).
 - Finanzinvarianten unverändert: keine Übererstattung, Idempotenz bei Mehrfachklick, Bar-Storno weiter gesperrt, geschlossene Periode unveränderlich, Rechnungen immutabel; bestehende Refund-, Kassen- und PGlite-Tests grün.
+- Bestätigte Fachentscheidungen: NL darf am berechtigten Standort 2.000 € Kreditlimit freigeben, 2.000,01 € nicht; normale Admins dürfen keine Superadmin-Sonderaktion, nur die geschützten Konten von Benedikt und Luca. Selbstvergabe, fremde Standorte und Rückfall auf den bisherigen Admin-Alias müssen abgelehnt werden.
 - Parallelität auf echter PostgreSQL: gleichzeitiger Entzug und Aktion; zwei Erstattungen auf denselben Anspruch, von denen genau eine gelingt.
 - Edge: je Funktion und Rolle erwartete 401/403/200; Cron und Webhooks unverändert.
 - Browser: alle 33 Seiten je Testprofil mit isolierten Konten, keine produktiven Schreibvorgänge.
 
 ## 8. Offene Entscheidungen
 
-1. Kreditlimit: Entfällt die NL-Freigabe bis 2.000 € (bisherige Regel), oder bleibt sie?
+1. Geklärt: NL-Freigabe bis einschließlich 2.000 € bleibt am berechtigten Standort.
 2. Was korrigiert die Buchhaltung konkret (stornieren und neu ausstellen ja, Beträge ändern nein)?
 3. Welche Seiten sind für „Nur Lesen“ freigegeben?
-4. Ist Superadmin weiter gleich admin, oder wird er eine eigene Rolle (z. B. nur Benedikt und Luca)?
+4. Geklärt: eigene Superadmin-Rolle nur für Benedikt und Luca; sichere ID-Zuordnung vor Umsetzung erforderlich.
 5. Wer bekommt Kulanz standardmäßig, mit welcher Grenze?
 
 ## 9. Risiken und Aufwand
