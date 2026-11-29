@@ -1,0 +1,1 @@
+- `npm test` runs default, application and security vitest configs so no suite is silently dropped.

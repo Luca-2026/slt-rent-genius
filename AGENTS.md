@@ -50,7 +50,7 @@
 - Kassenprotokoll: Barzahlungen („Bar…“) per Trigger append-only in cash_journal (Entfernen = Storno, Rechnungen nur spätere Eingänge gegen Doppelzählung); deposit-refund-digest versendet 18 Uhr Berlin Tagesabschluss mit je einer DATEV-CSV pro Kasse (cash_register über cash_register_for_location, Mülheim → Krefeld) aus _shared/datev-cash-csv.ts, da DATEV je Kasse importiert.
 - Public SEO localization/hub/legacy-slug rules: see src/data/AGENTS.md.
 - CMS publication: static SEO artifacts (prerender/sitemap/llms) regenerate only on an approved publish; never auto-publish from CMS saves (would release unapproved code). Refresh logic in src/lib/publicationRefresh.ts stays disabled; exportRoutes rejects incomplete CMS snapshots via exact count.
-- Reviewed finance SQL stays outside automatic migration history in docs/prepared until separate activation approval; cancelled cash refunds fail closed pending approved journal/closed-period reconciliation, preventing an unsupported success or duplicate payout.
+- Reviewed finance SQL stays in docs/prepared until separate activation approval; cancelled cash refunds fail closed pending journal/closed-period reconciliation (no false success or duplicate payout).
 - Without activation approval, stage Edge fixes outside supabase/functions and check a temporary mirror; approved activation must match the tested source and retain a rollback copy because source edits can deploy immediately.
 - CMS quantity bindings use statement-transition guards on inquiries/reservations and a confirm-time check with sorted existing product-row locks and fresh READ COMMITTED snapshots; linked B2B representations count once per day, so alternate write paths cannot overbook.
 - Refund overview totals use authoritative remaining claims and complete payout evidence; provisional receipt surplus never becomes executable rent credit or an asserted final total.
@@ -58,4 +58,3 @@
 - CMS URL history is captured by a prepared-only atomic article trigger and resolved through current published UUID/location routes; existing legacy generators consume the same resolver after separate activation, preserving current-route precedence and private-data isolation.
 - Stock adjustment, user-email lookup and mail-queue helper RPCs are server-only (revoke PUBLIC, anon and authenticated EXECUTE); protected definer callers retain owner access, preventing direct API bypasses.
 - Permissions (Paket 2A): one server-side authorize(), deny > allow > role, live per request; data written server-side only, audited append-only; missing location never means all. See docs/paket2a-inventory/.
-- `npm test` runs default, application and security configs so no suite is silently dropped.
