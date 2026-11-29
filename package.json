@@ -11,7 +11,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && vitest run -c vitest.application.config.ts && vitest run -c vitest.security.config.ts",
     "test:watch": "vitest",
     "e2e": "bash scripts/run-e2e.sh",
     "e2e:fixtures": "vite-node ./e2e/generate-fixtures.ts"

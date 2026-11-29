@@ -4,9 +4,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
 export function clientIp(req: Request): string {
-  const fwd = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  // Prefer headers set by the platform edge over the client-supplied first
+  // X-Forwarded-For entry, which a caller can forge to rotate rate-limit keys.
+  // The global budget bounds cost regardless of this key.
   const real = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "").trim();
-  return (fwd || real || "unknown").slice(0, 100);
+  const hops = (req.headers.get("x-forwarded-for") ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  const nearest = hops.length ? hops[hops.length - 1] : "";
+  return (real || nearest || "unknown").slice(0, 100);
 }
 
 /** Returns true when the request is allowed. Fails open if the counter is unreachable. */
@@ -55,6 +59,21 @@ export async function allowGlobalBudget(bucket: string, maxHits: number, windowS
     if (error) { console.error("global budget check failed", error.message); return false; }
     return data === true;
   } catch (e) { console.error("global budget check error", e); return false; }
+}
+
+/** Fail-closed counter for an explicit key (user id, recipient). Refuses when the counter is unreachable. */
+export async function allowKeyedRequest(bucket: string, key: string, maxHits: number, windowSeconds: number): Promise<boolean> {
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !svc || !key) return false;
+    const admin = createClient(url, svc, { auth: { persistSession: false } });
+    const { data, error } = await admin.rpc("check_public_rate_limit", {
+      _bucket: bucket, _client_key: key.slice(0, 200), _max_hits: maxHits, _window_seconds: windowSeconds,
+    });
+    if (error) { console.error("keyed limit check failed", error.message); return false; }
+    return data === true;
+  } catch (e) { console.error("keyed limit check error", e); return false; }
 }
 
 /** Per-visitor limit plus project-wide daily ceiling. */

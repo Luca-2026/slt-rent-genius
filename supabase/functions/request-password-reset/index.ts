@@ -3,7 +3,7 @@
 // Always answers with success to avoid revealing which addresses have an account.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PASSWORD_RESET_URL, recoveryLink } from "../_shared/auth-links.ts";
-import { allowPublicRequest } from "../_shared/publicRateLimit.ts";
+import { allowGlobalBudget, allowKeyedRequest, clientIp } from "../_shared/publicRateLimit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,7 +60,10 @@ Deno.serve(async (req) => {
   }
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) return json({ error: "Ungültige E-Mail-Adresse" }, 400);
 
-  if (!(await allowPublicRequest(req, "password-reset", 10, 3600))) {
+  // Mail-sending public path: every counter fails closed (refuses on error).
+  if (!(await allowKeyedRequest("password-reset", clientIp(req), 10, 3600))
+    || !(await allowKeyedRequest("password-reset-recipient", email, 3, 3600))
+    || !(await allowGlobalBudget("password-reset", 300))) {
     return json({ error: "Zu viele Anfragen. Bitte versuchen Sie es später erneut." }, 429);
   }
 

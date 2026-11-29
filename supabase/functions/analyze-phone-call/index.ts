@@ -15,7 +15,8 @@ Deno.serve(async (req) => {
   const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: u } = await svc.auth.getUser(auth.slice(7));
   if (!u?.user) return json({ error: "Nicht angemeldet" }, 401);
-  const { data: isStaff } = await svc.rpc("is_staff_member", { _user_id: u.user.id });
+  // Writes analysis and spends AI quota: operations-edit roles only (readonly excluded).
+  const { data: isStaff } = await svc.rpc("can_edit_operations", { _user_id: u.user.id });
   if (!isStaff) return json({ error: "Keine Berechtigung" }, 403);
   const body = await req.json().catch(() => null);
   const id = typeof body?.id === "string" && /^[0-9a-f-]{36}$/i.test(body.id) ? body.id : null;

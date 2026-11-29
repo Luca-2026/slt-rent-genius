@@ -11,6 +11,14 @@ import { processOfferFollowups } from "../_shared/offer-followup-delivery.ts";
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { isCronCall, staffUserId } from "../_shared/cronAuth.ts";
+// Staff-triggered reminders send customer mail: operations-edit roles only (readonly excluded).
+// deno-lint-ignore no-explicit-any
+async function opsUserId(req: Request, service: any): Promise<string | null> {
+  const id = await staffUserId(req, service);
+  if (!id) return null;
+  const { data } = await service.rpc("can_edit_operations", { _user_id: id });
+  return data === true ? id : null;
+}
 import { LOCATION_CONTACTS, resolveLocationKey } from "../_shared/inquiry-offer-math.ts";
 import { SLT_COMPANY } from "../_shared/company.ts";
 import { documentEmailRecipients } from "../_shared/test-email-routing.ts";
@@ -49,14 +57,14 @@ Deno.serve(async (req) => {
       if (testLink?.customer_email?.toLowerCase() !== "luca@sandhoff.org" || !testInquiry?.company_name?.includes("Angebotsnachfragen TEST")) return json({ error: "Nur freigegebener Testvorgang" }, 403);
       return json(await processOfferFollowups(service, body.test_offer_link_id));
     }
-    if (!(await isCronCall(req, service)) && !(await staffUserId(req, service))) return json({ error: "Unauthorized" }, 401);
+    if (!(await isCronCall(req, service)) && !(await opsUserId(req, service))) return json({ error: "Unauthorized" }, 401);
 
     const now = new Date();
     const due: any[] = [];
     // Manuelle Erinnerung aus der Anfrage (nur Mitarbeiter): eine Anfrage, ohne 24-h-/Storno-Text, jederzeit wiederholbar.
     const manual = body?.manual as { table?: string; inquiry_id?: string } | undefined;
     if (manual) {
-      if (!(await staffUserId(req, service))) return json({ error: "Unauthorized" }, 401);
+      if (!(await opsUserId(req, service))) return json({ error: "Unauthorized" }, 401);
       const table = TABLES.find((t) => t === manual.table);
       if (!table || typeof manual.inquiry_id !== "string" || !/^[0-9a-f-]{36}$/i.test(manual.inquiry_id)) return json({ error: "Ungültige Anfrage" }, 400);
       const cols = table === "rental_inquiries"

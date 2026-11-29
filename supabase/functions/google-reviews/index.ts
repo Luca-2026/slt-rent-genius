@@ -1,11 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2.119.2/cors";
 import { allowGlobalBudget } from "../_shared/publicRateLimit.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { isCronCall, staffUserId } from "../_shared/cronAuth.ts";
 
 const CACHE_TTL_MINUTES = 7 * 24 * 60; // Cache for 7 days
 
@@ -22,7 +19,7 @@ serve(async (req) => {
   }
 
   try {
-    const { placeId, verify } = await req.json();
+    const { placeId, verify, forceRefresh } = await req.json();
 
     if (!placeId || typeof placeId !== "string") {
       return new Response(JSON.stringify({ error: 'placeId is required' }), {
@@ -36,6 +33,21 @@ serve(async (req) => {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const json = { ...corsHeaders, 'Content-Type': 'application/json' };
+
+    // Public callers only ever read the cache. Spending Google quota (verify or
+    // refresh) requires the internal schedule or a signed-in admin; the daily
+    // budget below is an extra cost ceiling, never the authorization.
+    const wantsPaidCall = verify === true || forceRefresh === true;
+    const privileged = wantsPaidCall
+      && ((await isCronCall(req, supabase)) || (await staffUserId(req, supabase, true)) !== null);
+    if (wantsPaidCall && !privileged) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: json });
     }
 
     // Verification mode: resolve the Place ID to its business name/address
@@ -57,19 +69,24 @@ serve(async (req) => {
       });
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-
     // Check cache first
     const { data: cached } = await supabase
       .from('google_reviews_cache')
       .select('*')
       .eq('place_id', placeId)
-      .single();
+      .maybeSingle();
 
-    if (cached) {
+    const cachedBody = cached
+      ? JSON.stringify({ rating: cached.rating, totalReviews: cached.total_reviews, reviews: cached.reviews })
+      : null;
+
+    if (!privileged) {
+      // Public read: serve the cache as-is (stale included); never call Google.
+      if (cachedBody) return new Response(cachedBody, { headers: json });
+      return new Response(JSON.stringify({ error: 'No cached reviews' }), { status: 404, headers: json });
+    }
+
+    if (cached && forceRefresh !== true) {
       const fetchedAt = new Date(cached.fetched_at).getTime();
       const now = Date.now();
       const ageMinutes = (now - fetchedAt) / 1000 / 60;
@@ -169,7 +186,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error fetching Google reviews:', error);
     return new Response(JSON.stringify({ 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+      error: 'Reviews unavailable'
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
