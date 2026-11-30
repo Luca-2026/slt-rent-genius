@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { pickupWindowForDate, getLocationInfoById } from "@/data/locationData";
 import { validCalendarDate, isSignSelfPickup } from "../../../supabase/functions/_shared/public-rental-period";
 import type { RentalCartItem } from "@/lib/rentalCart";
+import { readSignAvailability } from "./signAvailability";
 
 const toIso = (d: Date) => format(d, "yyyy-MM-dd");
 const fromIso = (iso: string) => new Date(`${iso}T12:00:00`);
@@ -41,23 +42,37 @@ export function RentalPeriodStep({ edit, patch, weekendPrice, weekendActive, wee
   const [availability, setAvailability] = useState<Record<string, number>>({});
   const [availabilityError, setAvailabilityError] = useState("");
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [retryVersion, setRetryVersion] = useState(0);
   useEffect(() => {
     if (!isSign) return;
     let active = true;
+    let reading = false;
+    setAvailability({});
+    setAvailabilityError("");
     const read = async () => {
+      if (reading || !active) return;
+      reading = true;
       setAvailabilityLoading(true);
       const ranges = [{ from: toIso(startOfMonth(month)), to: toIso(endOfMonth(addDays(endOfMonth(month), 1))) }];
       const end = signLastRentalDate(edit.start_date);
       if (end) ranges.push({ from: edit.start_date, to: end });
-      const results = await Promise.all(ranges.map(range => supabase.functions.invoke("sign-booking", { body: { action: "availability", location: edit.location, ...range } })));
-      if (!active) return;
-      setAvailabilityLoading(false);
-      setAvailabilityError(results.some(({ data, error }) => error || !Array.isArray(data?.days)) ? "Belegung derzeit nicht verfügbar. Bitte erneut versuchen." : "");
-      setAvailability(Object.fromEntries(results.flatMap(({ data }) => (data?.days ?? []).map((day: { date: string; remaining: number }) => [day.date, day.remaining]))));
+      try {
+        const days = await readSignAvailability(ranges, range => supabase.functions.invoke("sign-booking", { timeout: 15000, body: { action: "availability", location: edit.location, ...range } }));
+        if (!active) return;
+        setAvailability(days);
+        setAvailabilityError("");
+      } catch {
+        if (!active) return;
+        setAvailability({});
+        setAvailabilityError("Belegung derzeit nicht verfügbar. Bitte erneut versuchen.");
+      } finally {
+        reading = false;
+        if (active) setAvailabilityLoading(false);
+      }
     };
     void read(); const timer = window.setInterval(read, 60000);
     return () => { active = false; clearInterval(timer); };
-  }, [isSign, edit.location, edit.start_date, month]);
+  }, [isSign, edit.location, edit.start_date, month, retryVersion]);
   const lastDate = isSign ? signLastRentalDate(edit.start_date) : null;
   const baseLastDate = isSign ? signLastRentalDate(edit.start_date, 10) : null;
   const blocked = (day: Date) => isSign && (availability[toIso(day)] == null || availability[toIso(day)] < edit.quantity);
@@ -98,7 +113,7 @@ export function RentalPeriodStep({ edit, patch, weekendPrice, weekendActive, wee
     {edit.sign_package === "sorglos" && <p role="status" className="text-sm font-semibold text-primary">Früheste Aufstellung: {minSetupDay.split("-").reverse().join(".")} · {edit.sign_permit_mode === "slt" ? "14 Werktage (Mo–Sa, ohne NRW-Feiertage)" : `mindestens ${SIGN_EXISTING_PERMIT_LEAD_HOURS} Stunden Vorlauf`}</p>}
     {edit.start_date && leadError && <p role="alert" className="text-sm text-destructive">{leadError}</p>}
     {isSign && availabilityLoading && <p className="text-sm text-muted-foreground">Belegung wird geprüft …</p>}
-    {availabilityError && <p role="alert" className="text-sm text-destructive">{availabilityError}</p>}
+    {availabilityError && <div className="flex flex-wrap items-center gap-2"><p role="alert" className="text-sm text-destructive">{availabilityError}</p><Button type="button" variant="outline" size="sm" disabled={availabilityLoading} onClick={() => setRetryVersion(version => version + 1)}>Erneut versuchen</Button></div>}
     <div className="rounded-md border border-border">
       <p className="flex items-center gap-2 border-b border-border px-3 py-2 text-sm font-semibold"><CalendarDays className="h-4 w-4 text-primary" />{!from ? "Abholtag wählen" : !to ? "Rückgabetag wählen" : "Mietzeitraum"}</p>
       <Calendar mode="range" locale={de} month={month} onMonthChange={setMonth} modifiers={{ available: day => day >= today && (!!windowFor(toIso(day))) && !blocked(day), full: day => isSign && availability[toIso(day)] != null && availability[toIso(day)] < edit.quantity, limit: day => isSign && toIso(day) === baseLastDate, packageDay: day => isSign && !!baseLastDate && toIso(day) >= edit.start_date && toIso(day) <= baseLastDate, pickupDay: day => toIso(day) === edit.start_date, returnDay: day => toIso(day) === edit.end_date }} modifiersClassNames={{ available: "rental-day-available", full: "rental-day-full", limit: "rental-day-limit", packageDay: "rental-day-package", pickupDay: "rental-day-pickup", returnDay: "rental-day-return" }} weekStartsOn={1} numberOfMonths={1} selected={from ? { from, to } : undefined}

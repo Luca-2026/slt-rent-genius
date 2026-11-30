@@ -1,4 +1,5 @@
 # Rental cart rules
+- Sign calendar reads merge overlapping windows and split into at most 131 inclusive days (live RPC contract); accept complete validated responses only, retry transient failures once, and never publish partial availability.
 - Standard sign self-pickup is 24/7 only in Bonn (isSignSelfPickup); Krefeld/Mülheim use opening hours; shared validPublicRentalPeriod drives calendars, cart persistence and server validation; all other items retain staffed hours. Public sign prices use signPublicPrice's confirmed base fallback while checkout remains server-priced; never render duration tiers before calendar selection.
 - Unpriced liability reductions remain selectable as mutually exclusive request keys; publicRentalQuote returns null amounts and send-inquiry-email preserves validated keys/labels in requested_items and staff mail, so no legacy price becomes a promised tariff.
 - Additional cart items inherit periods through withCartPeriod, validated for their pickup location; set quantities remain counts of sets and display through setSize helpers to avoid multiplying prices by contained pieces.
