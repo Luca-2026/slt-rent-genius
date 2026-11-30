@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { findInCache, getManagedProductsCache, getManagedProductsCacheStatus, mergeWithCache, setManagedProductsCache, setManagedProductsCacheError, shouldUseStaticFallbackForLookup } from "@/data/managedProductsCache";
+import { findInCache, getManagedProductsCache, getManagedProductsCacheStatus, mergeWithCache, setManagedProductsCache, setManagedProductsCacheError, markManagedProductsRefreshFailed, shouldUseStaticFallbackForLookup } from "@/data/managedProductsCache";
 import { CATALOG_FRESH_MS } from "../../supabase/functions/_shared/catalog-pagination";
 const entry = { slug: "fixture", category: "erdbewegung", availableLocations: ["bonn"], product: { id: "fixture", managedId: "uuid", name: "Synthetic", priceFrom1Rd: 100 } };
 afterEach(() => { vi.useRealTimers(); setManagedProductsCache([]); });
@@ -16,4 +16,25 @@ it("expires unconfirmed catalogue data at 60 seconds even with a missed refresh"
 });
 it("site-wide all-products lookup includes CMS-only articles", () => {
   setManagedProductsCache([entry]); expect(mergeWithCache("bonn", "alle", []).map(p => p.id)).toEqual(["fixture"]);
+});
+
+describe("background refresh failure", () => {
+  it("keeps the verified catalogue within the freshness window, then fails closed", () => {
+    vi.useFakeTimers();
+    const e = { slug: "fx", category: "c", availableLocations: ["krefeld"], product: { id: "fx" } as never };
+    setManagedProductsCache([e]);
+    vi.advanceTimersByTime(30_000);
+    markManagedProductsRefreshFailed();
+    expect(getManagedProductsCacheStatus()).toBe("loaded");
+    expect(findInCache("fx")).toBeDefined();
+    vi.advanceTimersByTime(30_001);
+    expect(getManagedProductsCacheStatus()).toBe("error");
+    expect(getManagedProductsCache()).toEqual([]);
+    vi.useRealTimers();
+  });
+  it("fails closed immediately when nothing verified is fresh", () => {
+    setManagedProductsCacheError();
+    markManagedProductsRefreshFailed();
+    expect(getManagedProductsCacheStatus()).toBe("error");
+  });
 });

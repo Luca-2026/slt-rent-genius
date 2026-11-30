@@ -11,7 +11,7 @@ import { loadPublicCatalog } from "@/lib/publicCatalog";
 import { loadProductUrlHistory } from "@/lib/productUrlHistory";
 import {
   setManagedProductsCache,
-  setManagedProductsCacheError,
+  markManagedProductsRefreshFailed,
   type ManagedProductCacheEntry,
 } from "@/data/managedProductsCache";
 import {
@@ -34,7 +34,7 @@ async function loadCacheOnce() {
     setManagedProductsCache(entries);
   } catch (e) {
     console.warn("[ManagedProductsProvider] load threw:", (e as Error).message);
-    setManagedProductsCacheError();
+    markManagedProductsRefreshFailed();
   }
 }
 

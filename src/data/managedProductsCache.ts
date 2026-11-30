@@ -52,6 +52,18 @@ export function setManagedProductsCacheError() {
   for (const l of listeners) l();
 }
 
+/**
+ * Background refresh failed: keep the last verified catalogue until its
+ * freshness window (CATALOG_FRESH_MS since verifiedAt) ends, then fail closed.
+ * A single network blip must not wipe a catalogue confirmed seconds earlier.
+ */
+export function markManagedProductsRefreshFailed() {
+  const remaining = verifiedAt + CATALOG_FRESH_MS - Date.now();
+  if (status !== "loaded" || remaining <= 0) { setManagedProductsCacheError(); return; }
+  clearTimeout(expiryTimer);
+  expiryTimer = setTimeout(() => setManagedProductsCacheError(), remaining);
+}
+
 export function getManagedProductsCache(): ManagedProductCacheEntry[] {
   return getManagedProductsCacheStatus() === "loaded" ? cache : [];
 }
