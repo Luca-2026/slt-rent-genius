@@ -1,11 +1,41 @@
+/** Link amounts must satisfy amount = rent + deposit; take all three from the attempt (e.g. 30 % Anzahlung). */
+export function checkoutAmounts(request: any) {
+  const m = request?.metadata ?? {};
+  const rent = Number(m.rent_cents), deposit = Number(m.deposit_cents), amount = Number(m.amount_cents);
+  if (![rent, deposit, amount].every(Number.isInteger) || rent + deposit !== amount || amount <= 0) throw new Error("Zahlungsversuch hat ungültige Beträge.");
+  return { amount_cents: amount, rent_cents: rent, deposit_cents: deposit };
+}
+
+/** Exact match on link id and claim among sessions created within 24 h of the claim; ambiguity stays manual. */
+async function findClaimSession(stripe: any, link: any, claimedAt: number): Promise<any | null> {
+  const gte = Math.floor(claimedAt / 1000) - 60, lte = Math.floor(claimedAt / 1000) + 24 * 3600;
+  const matches: any[] = [];
+  let starting_after: string | undefined;
+  for (let page = 0; page < 20; page++) {
+    const res = await stripe.checkout.sessions.list({ created: { gte, lte }, limit: 100, ...(starting_after ? { starting_after } : {}) });
+    for (const s of res.data) if (s.client_reference_id === link.id && s.metadata?.checkout_claim === link.checkout_claim) matches.push(s);
+    if (!res.has_more || !res.data.length) return matches.length === 1 ? matches[0] : null;
+    starting_after = res.data[res.data.length - 1].id;
+  }
+  return null;
+}
+
 /** Reconcile only this link's persisted provider attempt; unknown outcomes never release a claim. */
 export async function reconcileRentalCheckout(service: any, stripe: any, link: any): Promise<void> {
   let sessionId = link.stripe_session_id;
   if (!sessionId && link.checkout_claim) {
     if (!link.checkout_request) throw new Error("Zahlungsversuch benötigt manuelle Prüfung.");
-    if (!link.checkout_claimed_at || Date.parse(link.checkout_claimed_at) < Date.now() - 23 * 3600000) throw new Error("Alter Zahlungsversuch benötigt manuelle Prüfung.");
-    const replay = await stripe.checkout.sessions.create(link.checkout_request, { idempotencyKey: `rental-checkout-${link.id}-${link.checkout_claim}` });
-    const { data, error } = await service.from("offer_payment_links").update({ stripe_session_id: replay.id, amount_cents: Number(link.checkout_request.metadata?.amount_cents) }).eq("id", link.id).eq("checkout_claim", link.checkout_claim).select("id");
+    const claimedAt = link.checkout_claimed_at ? Date.parse(link.checkout_claimed_at) : NaN;
+    if (!Number.isFinite(claimedAt)) throw new Error("Alter Zahlungsversuch benötigt manuelle Prüfung.");
+    let replay: any;
+    if (claimedAt < Date.now() - 23 * 3600000) {
+      // Idempotency key has lapsed: never replay; find the exact session Stripe created for this claim.
+      replay = await findClaimSession(stripe, link, claimedAt);
+      if (!replay) throw new Error("Alter Zahlungsversuch benötigt manuelle Prüfung.");
+    } else {
+      replay = await stripe.checkout.sessions.create(link.checkout_request, { idempotencyKey: `rental-checkout-${link.id}-${link.checkout_claim}` });
+    }
+    const { data, error } = await service.from("offer_payment_links").update({ stripe_session_id: replay.id, ...checkoutAmounts(link.checkout_request) }).eq("id", link.id).eq("checkout_claim", link.checkout_claim).select("id");
     if (error || !data?.length) throw new Error("Zahlungsversuch wurde inzwischen geändert.");
     sessionId = replay.id;
     link.stripe_session_id = sessionId;

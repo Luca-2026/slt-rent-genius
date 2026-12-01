@@ -1,7 +1,7 @@
 import { onlineOfferPaymentAllowed } from "../_shared/sales-offer.ts";
 import { BANK_DISCOUNT_TERMS, hasBankDiscountPolicy } from "../_shared/bank-transfer-discount.ts";
 import { rentalPaymentPrices, validateRentalPaymentDecision } from "../_shared/rental-payment-decision.ts";
-import { reconcileRentalCheckout } from "../_shared/rental-checkout-recovery.ts";
+import { checkoutAmounts, reconcileRentalCheckout } from "../_shared/rental-checkout-recovery.ts";
 import { signPaymentState, signCheckoutExpiry, signResidualPlan } from "../_shared/sign-amendment.ts";
 /**
  * Öffentlicher Zahlungslink zum Angebot (/zahlung/<token>).
@@ -231,7 +231,7 @@ Deno.serve(async (req: Request) => {
     const session = await stripe.checkout.sessions.create(checkoutRequest, claim ? { idempotencyKey: `rental-checkout-${link.id}-${claim}` } : undefined);
     const sessionUpdate = service
       .from("offer_payment_links")
-      .update({ stripe_session_id: session.id, amount_cents: Number(checkoutRequest.metadata.amount_cents), updated_at: new Date().toISOString() })
+      .update({ stripe_session_id: session.id, ...checkoutAmounts(checkoutRequest), updated_at: new Date().toISOString() })
       .eq("id", link.id);
     const { data: updated, error: sessionError } = await (claim ? sessionUpdate.eq("checkout_claim", claim) : sessionUpdate).select("id");
     if (sessionError || !updated?.length) throw new Error("Zahlungsfenster konnte nicht sicher zugeordnet werden; gespeicherten Versuch erneut abgleichen");
