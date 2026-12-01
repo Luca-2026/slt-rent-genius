@@ -292,6 +292,8 @@ export function InventoryEditorDialog({ open, onOpenChange, initial, onSaved }: 
   const pendingFormRef = useRef<FormState | null>(null);
   const [restoredAt, setRestoredAt] = useState<number | null>(null);
   const [locationPricesLoaded, setLocationPricesLoaded] = useState(false);
+  const [locationPricesFailed, setLocationPricesFailed] = useState(false);
+  const [locationPricesAttempt, setLocationPricesAttempt] = useState(0);
   // Einzelgeräte je Bestandsstandort (Mülheim an der Ruhr zählt zu Krefeld).
   const [instanceCounts, setInstanceCounts] = useState<Record<string, number> | null>(null);
   useEffect(() => {
@@ -345,6 +347,7 @@ export function InventoryEditorDialog({ open, onOpenChange, initial, onSaved }: 
   // Standortpreise nachladen (eigene Tabelle) und in Formular + Baseline übernehmen
   useEffect(() => {
     setLocationPricesLoaded(false);
+    setLocationPricesFailed(false);
     if (!open) return;
     if (!initial?.id) { setLocationPricesLoaded(true); return; }
     let cancelled = false;
@@ -353,7 +356,7 @@ export function InventoryEditorDialog({ open, onOpenChange, initial, onSaved }: 
         .select("*")
         .eq("managed_product_id", initial.id);
       if (cancelled) return;
-      if (error) { toast.error("Standortpreise konnten nicht geladen werden. Eingaben bleiben gesichert; bitte erneut öffnen."); return; }
+      if (error) { setLocationPricesFailed(true); toast.error("Standortpreise konnten nicht geladen werden. Eingaben bleiben gesichert; bitte „Erneut laden“ wählen."); return; }
       if (!data?.length) { setLocationPricesLoaded(true); return; }
       const patch = { krefeld: emptyPriceSet(), bonn: emptyPriceSet(), muelheim: emptyPriceSet() } as Record<LocId, PriceSet>;
       const manualPatch = { krefeld: [], bonn: [], muelheim: [] } as Record<LocId, string[]>;
@@ -374,7 +377,7 @@ export function InventoryEditorDialog({ open, onOpenChange, initial, onSaved }: 
       setLocationPricesLoaded(true);
     })();
     return () => { cancelled = true; };
-  }, [open, initial?.id]);
+  }, [open, initial?.id, locationPricesAttempt]);
 
   // Dirty-Tracking: vergleicht laufend gegen die beim Laden gesetzte Baseline
   const dirtyBaselineRef = useRef<string>("");
@@ -389,7 +392,9 @@ export function InventoryEditorDialog({ open, onOpenChange, initial, onSaved }: 
   useEffect(() => {
     if (!open || !loadedIdRef.current || !dirtyBaselineRef.current) return;
     if (pendingFormRef.current) {
-      if (form !== pendingFormRef.current) return; // Zustand noch nicht übernommen
+      // Effects run after commit: the loaded form is applied (possibly already
+      // patched by location prices), so the guard must always be released here.
+      // A strict identity check could stay stuck and silently disable saving.
       pendingFormRef.current = null;
       return;
     }
@@ -441,12 +446,30 @@ export function InventoryEditorDialog({ open, onOpenChange, initial, onSaved }: 
       onOpenChange(false);
       return;
     }
+    const blocked = dirty ? saveBlockReason() : null;
+    if (blocked) { toast.error(blocked); return; }
+    if (dirty && !autosaveReady) { setSaveQueued(true); return; }
     if (!await autosave.flush()) return;
     onOpenChange(false);
   };
 
+  const autosaveReady = open && locationPricesLoaded && !!loadedIdRef.current && !pendingFormRef.current && !uploading && !aiLoading;
+  /** Why saving is not possible right now; never let the save button fail silently. */
+  const saveBlockReason = (): string | null => {
+    if (uploading) return "Bilder werden noch hochgeladen. Bitte kurz warten und dann erneut speichern.";
+    if (aiLoading) return "Der KI-Vorschlag läuft noch. Bitte kurz warten und dann erneut speichern.";
+    if (locationPricesFailed) return "Standortpreise konnten nicht geladen werden. Bitte „Erneut laden“ wählen; deine Eingaben bleiben gesichert.";
+    return null;
+  };
+
+  // A click while the form is still loading is remembered and completed once
+  // loading has finished, instead of being dropped silently.
+  const [saveQueued, setSaveQueued] = useState(false);
   const requestSave = async () => {
     if (!validateForm(form)) return;
+    const blocked = saveBlockReason();
+    if (blocked) { toast.error(blocked); return; }
+    if (!autosaveReady) { setSaveQueued(true); return; }
     if (await autosave.flush()) onOpenChange(false);
   };
 
@@ -705,8 +728,14 @@ export function InventoryEditorDialog({ open, onOpenChange, initial, onSaved }: 
   }
 
   const autosave = useArticleAutosave({ value: form, baseline: dirtyBaselineRef.current,
-    enabled: open && locationPricesLoaded && !!loadedIdRef.current && !pendingFormRef.current && !uploading && !aiLoading,
+    enabled: autosaveReady,
     save: (snapshot) => handleSave(snapshot, true) });
+  useEffect(() => {
+    if (!open) { setSaveQueued(false); return; }
+    if (!saveQueued || !autosaveReady) return;
+    setSaveQueued(false);
+    void autosave.flush().then((ok) => { if (ok) onOpenChange(false); });
+  });
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); else onOpenChange(true); }}>
@@ -1372,8 +1401,9 @@ export function InventoryEditorDialog({ open, onOpenChange, initial, onSaved }: 
 
         <DialogFooter>
           <span role="status" className="text-xs text-muted-foreground self-center">{saving ? "Wird gespeichert …" : dirty ? "Eingaben gesichert · Speicherung ausstehend" : "Gespeichert"}</span>
+          {locationPricesFailed && <Button variant="outline" onClick={() => setLocationPricesAttempt((n) => n + 1)}>Erneut laden</Button>}
           <Button variant="outline" onClick={requestClose} disabled={saving}>Schließen</Button>
-          <Button onClick={requestSave} disabled={saving}>
+          <Button onClick={requestSave} disabled={saving || saveQueued}>
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             {initial ? "Speichern" : "Anlegen"}
           </Button>
