@@ -244,10 +244,9 @@ export function SalesArticleEditorDialog({ open, kind, row, copyFrom, copySource
 
   useEffect(() => {
     if (!open || readOnly || !baselineRef.current) return;
-    if (pendingFormRef.current) {
-      if (form !== pendingFormRef.current) return;
-      pendingFormRef.current = null;
-    }
+    // Effects run after commit, so the loaded form is applied; releasing the
+    // guard unconditionally prevents a stuck guard from silently disabling saves.
+    if (pendingFormRef.current) pendingFormRef.current = null;
     const changed = JSON.stringify(form) !== baselineRef.current;
     setDirty(changed);
     if (!changed) {
@@ -296,6 +295,9 @@ export function SalesArticleEditorDialog({ open, kind, row, copyFrom, copySource
       onOpenChange(false);
       return;
     }
+    const blocked = readOnly ? null : saveBlockReason();
+    if (blocked && dirty) { toast.error(blocked); return; }
+    if (!readOnly && dirty && !autosaveReady) { setSaveQueued(true); return; }
     if (!readOnly && !await autosave.flush()) return;
     onOpenChange(false);
   };
@@ -308,6 +310,9 @@ export function SalesArticleEditorDialog({ open, kind, row, copyFrom, copySource
       onOpenChange(false);
       return;
     }
+    const blocked = saveBlockReason();
+    if (blocked) { toast.error(blocked); return; }
+    if (!autosaveReady) { setSaveQueued(true); return; }
     if (await autosave.flush()) onOpenChange(false);
   };
 
@@ -317,10 +322,13 @@ export function SalesArticleEditorDialog({ open, kind, row, copyFrom, copySource
   const costsBaseline = useRef("");
   const articleIdentity = useRef<string | null>(null);
   const [costsLoaded, setCostsLoaded] = useState(false);
+  const [costsFailed, setCostsFailed] = useState(false);
+  const [costsAttempt, setCostsAttempt] = useState(0);
   useEffect(() => {
     if (!open) return;
     articleIdentity.current = row?.id ?? copyFrom?.id ?? null;
     setCostsLoaded(false);
+    setCostsFailed(false);
     costsBaseline.current = "";
     setPurchase("");
     setOverhead(String(DEFAULT_OVERHEAD_PERCENT));
@@ -335,7 +343,7 @@ export function SalesArticleEditorDialog({ open, kind, row, copyFrom, copySource
       .maybeSingle()
       .then(({ data, error }) => {
         if (cancelled) return;
-        if (error && canEditCosts) { toast.error("Einkaufsdaten konnten nicht geladen werden. Bitte erneut öffnen; Eingaben bleiben gesichert."); return; }
+        if (error && canEditCosts) { setCostsFailed(true); toast.error("Einkaufsdaten konnten nicht geladen werden. Bitte „Erneut laden“ wählen; Eingaben bleiben gesichert."); return; }
         const purchase = data?.purchase_price_net != null ? String(data.purchase_price_net) : "";
         const overhead = String(data?.overhead_percent ?? DEFAULT_OVERHEAD_PERCENT);
         setPurchase(purchase);
@@ -346,7 +354,7 @@ export function SalesArticleEditorDialog({ open, kind, row, copyFrom, copySource
     return () => {
       cancelled = true;
     };
-  }, [open, row?.id, copyFrom?.id, copySourceId, kind, canEditCosts]);
+  }, [open, row?.id, copyFrom?.id, copySourceId, kind, canEditCosts, costsAttempt]);
 
   const targetNet = form.price && !form.price_on_request
     ? (isNew ? grossToNet(Number(form.price), Number(form.vat_rate) || 19) : Number(form.price))
@@ -549,10 +557,25 @@ export function SalesArticleEditorDialog({ open, kind, row, copyFrom, copySource
     }
   };
 
+  const autosaveReady = open && !readOnly && costsLoaded && !pendingFormRef.current && !uploading && !aiField;
+  const [saveQueued, setSaveQueued] = useState(false);
+  /** Why saving is not possible right now; the save button must never fail silently. */
+  function saveBlockReason(): string | null {
+    if (uploading) return "Bilder werden noch hochgeladen. Bitte kurz warten und dann erneut speichern.";
+    if (aiField) return "Der KI-Vorschlag läuft noch. Bitte kurz warten und dann erneut speichern.";
+    if (costsFailed) return "Einkaufsdaten konnten nicht geladen werden. Bitte „Erneut laden“ wählen; deine Eingaben bleiben gesichert.";
+    return null;
+  }
   const autosave = useArticleAutosave({ value: { form, purchase, overhead },
     baseline: baselineRef.current && costsBaseline.current ? JSON.stringify({ form: JSON.parse(baselineRef.current), ...JSON.parse(costsBaseline.current) }) : "",
-    enabled: open && !readOnly && costsLoaded && !pendingFormRef.current && !uploading && !aiField,
+    enabled: autosaveReady,
     save: (snapshot) => save(snapshot, true) });
+  useEffect(() => {
+    if (!open) { setSaveQueued(false); return; }
+    if (!saveQueued || !autosaveReady) return;
+    setSaveQueued(false);
+    void autosave.flush().then((ok) => { if (ok) onOpenChange(false); });
+  });
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); else onOpenChange(true); }}>
@@ -940,8 +963,9 @@ export function SalesArticleEditorDialog({ open, kind, row, copyFrom, copySource
           <Button variant="outline" className="w-full sm:w-auto" onClick={requestClose} disabled={saving}>
             Schließen
           </Button>
+          {!readOnly && costsFailed && <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setCostsAttempt((n) => n + 1)}>Erneut laden</Button>}
           {!readOnly && (
-            <Button className="w-full sm:w-auto" onPointerDown={(event) => event.preventDefault()} onClick={requestSave} disabled={saving || !costsLoaded}>
+            <Button className="w-full sm:w-auto" onPointerDown={(event) => event.preventDefault()} onClick={requestSave} disabled={saving || saveQueued || (!costsLoaded && !costsFailed)}>
               {saving ? "Wird gespeichert …" : "Speichern"}
             </Button>
           )}
