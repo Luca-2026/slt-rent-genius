@@ -126,8 +126,12 @@ export function DepositSettlementCard({ inquiry, staffName, canMarkStripePayout,
         _payout_method: result.refund > 0 ? payout : "none",
         _expected_balance: result.balance,
         _notes: notes || (null as never),
-      });
-      if (rpcErr) throw new Error(rpcErr.message.replace(/^CONFLICT:\s*/, ""));
+      }).abortSignal(AbortSignal.timeout(30_000));
+      if (rpcErr) {
+        // Hängende Verbindung (z. B. Tablet nach Standby): nie endlos „Wird abgerechnet“ – Serverstand prüfen.
+        const { data: check } = await supabase.from("deposit_settlements").select("id").eq("rental_inquiry_id", inquiry.id).maybeSingle();
+        if (!check) throw new Error(/abort|timeout/i.test(rpcErr.message) ? "Keine Antwort vom Server – nichts wurde abgerechnet. Bitte Seite neu laden und erneut abrechnen." : rpcErr.message.replace(/^CONFLICT:\s*/, ""));
+      }
       if (result.refund > 0 && payout === "stripe") {
         // Abrechnung und tatsächliche Stripe-Erstattung in einem Schritt – sonst bleibt die Auszahlung unbemerkt offen.
         const { data: saved } = await supabase.from("deposit_settlements").select("*").eq("rental_inquiry_id", inquiry.id).maybeSingle();
