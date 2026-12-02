@@ -11,7 +11,8 @@
  * Spiegel der Rechenregel: DB-Funktion settle_deposit (serverseitige Prüfung).
  */
 export const VAT_RATE = 0.19;
-export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+/** Kaufmännisch auf Cent wie PostgreSQL numeric round (halb weg von 0), ohne Gleitkomma-Drift (35,105 → 35,11). */
+export const round2 = (n: number) => Math.sign(n) * Math.round(Number((Math.abs(n) * 100).toPrecision(12))) / 100 + 0;
 
 export interface SettlementDeduction {
   key: string;
