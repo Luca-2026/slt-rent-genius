@@ -6,7 +6,14 @@ import { supabase } from "@/integrations/supabase/client";
  * Gelingt die Erneuerung nicht, kommt eine verständliche Fehlermeldung zurück.
  */
 export async function invokeWithAuth<T = any>(name: string, body: unknown) {
-  const call = () => supabase.functions.invoke<T>(name, { body: body as any });
+  // Nie endlos warten (z. B. Tablet nach Standby): nach 60 s Fehler statt Dauer-Ladeanzeige.
+  const call = () => Promise.race([
+    supabase.functions.invoke<T>(name, { body: body as any }),
+    new Promise<{ data: any; error: any }>((resolve) => setTimeout(() => resolve({
+      data: { error: "Keine Antwort vom Server. Bitte Seite neu laden und den Stand prüfen, bevor du es erneut versuchst." },
+      error: new Error("timeout"),
+    }), 60_000)),
+  ]);
   let res = await call();
   const status = (res.error as any)?.context?.status;
   if (res.error && status === 401) {
