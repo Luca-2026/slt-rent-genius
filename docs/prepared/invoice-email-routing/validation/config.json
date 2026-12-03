@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "https://esm.sh/@supabase/supabase-js@2.57.4": "./client.ts",
+    "../functions/_shared/invoice-with-refunds.ts": "./invoice-with-refunds.ts",
+    "../functions/_shared/feedback-coupons.ts": "./feedback-coupons.ts"
+  }
+}
