@@ -1,3 +1,4 @@
+import { resolveInvoiceRecipient } from "../_shared/invoice-recipient.ts";
 import { codedSubject } from "../_shared/order-code.ts";
 /**
  * Erstellt und versendet eine Rechnungskorrektur (Gutschrift) zu einer bereits
@@ -92,6 +93,7 @@ Deno.serve(async (req: Request) => {
       if (!credit) return json({ error: "Gutschrift nicht gefunden" }, 404);
       if (!credit.file_path) return json({ error: "Zu dieser Gutschrift existiert kein PDF" }, 400);
 
+      const invoiceEmail = await resolveInvoiceRecipient(service, credit);
       const { data: file } = await service.storage.from("b2b-invoices").download(credit.file_path);
       if (!file) return json({ error: "Gutschrift-PDF konnte nicht geladen werden" }, 500);
       const resendKey = Deno.env.get("RESEND_API_KEY");
@@ -103,8 +105,8 @@ Deno.serve(async (req: Request) => {
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: `SLT-Rental <noreply@${Deno.env.get("RESEND_DOMAIN") || "slt-rental.de"}>`,
-          to: [credit.customer_email],
-          cc: Array.from(new Set([loc.email, credit.location_email].filter((e) => e && e !== credit.customer_email))),
+          to: [invoiceEmail],
+          cc: Array.from(new Set([loc.email, credit.location_email].filter((e) => e && e !== invoiceEmail))),
           reply_to: loc.email,
           subject: await codedSubject(service, `Rechnungskorrektur ${credit.invoice_number}`, { table: credit.rental_inquiry_id ? "rental_inquiries" : "sales_inquiries", id: credit.rental_inquiry_id || credit.sales_inquiry_id }),
           html: `<p>Hallo ${escapeHtml(credit.customer_name || "")},</p><p>anbei erhalten Sie erneut unsere Rechnungskorrektur <strong>${escapeHtml(credit.invoice_number)}</strong>.</p><p>Bei Fragen melden Sie sich gerne bei uns.</p><p>Herzliche Grüße<br>Ihr SLT Rental Team – Standort ${escapeHtml(loc.name)}</p>`,
@@ -136,6 +138,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Diese Rechnung wurde noch nicht versendet" }, 400);
     }
 
+    const invoiceEmail = await resolveInvoiceRecipient(service, invoice);
     const grossInvoice = round2(invoice.gross_amount);
     const alreadyCredited = round2(invoice.credited_amount);
     const creditable = round2(grossInvoice - alreadyCredited);
@@ -464,8 +467,8 @@ Deno.serve(async (req: Request) => {
           headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             from: `SLT-Rental <noreply@${Deno.env.get("RESEND_DOMAIN") || "slt-rental.de"}>`,
-            to: [invoice.customer_email],
-            cc: Array.from(new Set([loc.email, invoice.location_email].filter((e) => e && e !== invoice.customer_email))),
+            to: [invoiceEmail],
+            cc: Array.from(new Set([loc.email, invoice.location_email].filter((e) => e && e !== invoiceEmail))),
             reply_to: loc.email,
             subject: await codedSubject(service, `Rechnungskorrektur ${creditNumber} zu Rechnung ${invoice.invoice_number}`, { table: invoice.rental_inquiry_id ? "rental_inquiries" : "sales_inquiries", id: invoice.rental_inquiry_id || invoice.sales_inquiry_id }),
             html: emailHtml,

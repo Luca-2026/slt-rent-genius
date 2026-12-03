@@ -1,6 +1,6 @@
 # Rechnungs-E-Mail: Ursachen- und Prüfbericht
 
-Stand: 03.12.2026. **Ursache bestätigt; Korrektur vorbereitet und isoliert geprüft, noch nicht live aktiviert.**
+Stand: 03.12.2026. **Ursache bestätigt; Korrektur nach ausdrücklicher Aktivierungsfreigabe live aktiviert und erneut isoliert geprüft. Keine echten E-Mails versendet.**
 
 ## Exakte Ursache
 Der interne Rechnungsversand für Miet- und Verkaufsanfragen verwendet ausschließlich `inquiry.customer_email`. Er liest die beim B2B-Profil hinterlegte `billing_email` überhaupt nicht. Beim erneuten Versand verwendet er ebenso ausschließlich `inquiry_invoices.customer_email`. Das ist ein Fehler in der Empfängerwahl, keine fehlende Kundenangabe und kein Bedienfehler.
@@ -37,6 +37,8 @@ Die acht Funktionsprüfungen führen den erneuten Versand mit künstlichen Kunde
 **Nicht durchgeführt:** tatsächlicher Versand an Kunden; komplette Neuausstellung einer Rechnung über ein angemeldetes Mitarbeiterkonto; Live-Aktivierung. Die Neuausstellung verwendet denselben getesteten Empfängerhelfer, wurde aber nicht vollständig mit Rechnungserzeugung/PDF/Speicherung durchlaufen. Keine vollständige Live-Abnahme behauptet.
 
 ## Aktivierung und Bestand
-Die Korrektur liegt unter `docs/prepared/invoice-email-routing/`, außerhalb automatisch deployter Funktionen. Sie wartet auf ausdrückliche Aktivierungsfreigabe. Es wurde weder veröffentlicht noch eine Funktion deployed, kein Kundendatensatz geändert und keine echte E-Mail versendet. Bestehende Rechnungen wurden nicht erneut versendet.
+Die Aktivierung wurde am 03.12.2026 ausdrücklich freigegeben. Unmittelbar vorher wurden die beiden bisherigen Funktionsquellen als Rollback unter `/tmp/invoice-email-activation-2026-12-03/rollback/` mit SHA-256-Manifest gesichert; zusätzlich bleiben sie im Ausgangscommit `e85b22ca` nachvollziehbar. Die aktivierten beiden Einstiegspunkte und der neue gemeinsame Helfer wurden byteweise mit den zuvor getesteten vorbereiteten Quellen verglichen.
 
-Bei Aktivierung: unmittelbar vorher aktuelle Originalquellen als Rollback sichern und mit den vorbereiteten Quellen abgleichen; nur die beiden betroffenen Versandfunktionen und den Helfer aktivieren. Danach den freigegebenen Versandablauf ohne neue Buchungen prüfen. Ein nachträglicher Versand betroffener Rechnungen ist eine separate Aktion, kein automatischer Bestandteil des Fixes.
+Danach bestanden erneut **42/42 Regeltests**, **2/2 Deno-Prüfungen** und **8/8 isolierte tatsächliche Handlerprüfungen** (jeweils Exitcode 0). Die isolierten Prüfungen blockieren sämtliche externen Netzaufrufe außer dem abgefangenen, künstlichen E-Mail-Aufruf. Anschließend wurden `send-inquiry-invoice` und `send-inquiry-credit-note` erfolgreich deployed. Übermittelte Quell-Hashes: `e33aae2415f5414cc611d375cb3d0896e37d6bf524ef9952f8a4973ad7dfdd23` beziehungsweise `8244ed840eb738a9b12781545df668ea54bfa10a2489889d4b59267e8b5b240e`. Zwei Live-Anfragen mit ausdrücklich ungültiger Anmeldung wurden jeweils mit HTTP 401 `Unauthorized` beantwortet; dadurch sind beide bereitgestellten Funktionen erreichbar, ohne einen Versand oder eine Datenänderung auszulösen.
+
+Es wurden keine Kundendatensätze oder Rechnungen geändert, keine bestehenden Rechnungen erneut versendet und keine echten E-Mails versendet. Ein nachträglicher Versand betroffener Rechnungen ist eine separate Aktion. Nicht durchgeführt wurde eine komplette Neuausstellung über ein angemeldetes Mitarbeiterkonto; die Empfängerwahl selbst ist durch die aktivierten Quellen und isolierten Handlerprüfungen belegt.

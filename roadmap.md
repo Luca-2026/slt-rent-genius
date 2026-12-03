@@ -1,6 +1,6 @@
 # Roadmap (Paket 2A Korrektur & Release-Abnahme, 29.11.2026)
 - [x] Rechnungs-E-Mail Miete/Verkauf: Ursache lesend bestätigt; Korrektur vorbereitet, 42 Tests + 8 isolierte Versandprüfungen + 2 Deno-Prüfungen bestanden; Bericht docs/rechnungs-email-pruefbericht-2026-12-03.md.
-- [ ] Rechnungs-E-Mail: Live-Aktivierung und anschließende Live-Abnahme warten auf ausdrückliche Aktivierungsfreigabe; keine echten E-Mails versenden.
+- [x] Rechnungs-E-Mail: ausdrücklich freigegebene Korrektur am 03.12.2026 aktiviert; 42 Tests + 8 isolierte Versandprüfungen bestanden, beide Funktionen deployed und ohne Versand live erreichbar; keine echten E-Mails versendet.
 - [x] Kalenderfehler Schildermiete (30.11.): reproduziert, begrenzte vollständige Abfragen, 186 Regressionen + 5 Browserabläufe bestanden; Bericht docs/schilderkalender-fehlerbericht-2026-11-30.md (keine Buchung/Veröffentlichung)
 - [x] 1 Phase-1-Forward-Fix: Grants/TRUNCATE, Audit für alle Tabellen, Backfill auf genehmigtes Profil begrenzen
 - [x] 2 Admin-Testaccount: Admin-Rolle reversibel entziehen (ohne Lockout)

@@ -1,3 +1,4 @@
+import { resolveInvoiceRecipient } from "../_shared/invoice-recipient.ts";
 import { codedSubject } from "../_shared/order-code.ts";
 import { completeTestInvoiceDocuments } from "../_shared/test-invoice-documents.ts";
 import { allPaymentsByBank, hasBankDiscountPolicy } from "../_shared/bank-transfer-discount.ts";
@@ -158,6 +159,7 @@ Deno.serve(async (req: Request) => {
       if (!inv) return json({ error: "Rechnung nicht gefunden" }, 404);
       if (!inv.file_path) return json({ error: "Zu dieser Rechnung existiert kein PDF" }, 400);
 
+      const invoiceEmail = await resolveInvoiceRecipient(service, inv);
       const currentInvoiceBytes = await invoiceWithRefunds(service, inv);
       let invSalutation: string | null = null;
       let invFormSrc: { crm_customer_id?: string | null; address_form?: string | null } = { crm_customer_id: inv.crm_customer_id };
@@ -180,8 +182,8 @@ Deno.serve(async (req: Request) => {
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: `SLT-Rental <noreply@${Deno.env.get("RESEND_DOMAIN") || "slt-rental.de"}>`,
-          to: [inv.customer_email],
-          cc: [loc.email].filter((e) => e && e !== inv.customer_email),
+          to: [invoiceEmail],
+          cc: [loc.email].filter((e) => e && e !== invoiceEmail),
           reply_to: loc.email,
           subject: await codedSubject(service, `${rt("Deine", "Ihre")} Rechnung von SLT Rental – ${inv.invoice_number}`, { table: inv.rental_inquiry_id ? "rental_inquiries" : "sales_inquiries", id: inv.rental_inquiry_id || inv.sales_inquiry_id }),
           html:
@@ -252,6 +254,8 @@ Deno.serve(async (req: Request) => {
 
     const customerEmail: string | null = inquiry.customer_email;
     if (!customerEmail) return json({ error: "Anfrage hat keine E-Mail-Adresse" }, 400);
+
+    const invoiceEmail = isPreview ? customerEmail : await resolveInvoiceRecipient(service, inquiry);
 
     // Bisherige Rechnungen zum Auftrag – Grundlage für Abschlagsnummer und Schlussrechnung
     const linkColumn = inquiryType === "rental" ? "rental_inquiry_id" : "sales_inquiry_id";
@@ -958,8 +962,8 @@ Deno.serve(async (req: Request) => {
           headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             from: `SLT-Rental <noreply@${Deno.env.get("RESEND_DOMAIN") || "slt-rental.de"}>`,
-            to: [customerEmail],
-            cc: Array.from(new Set([loc.email, str(inquiry.location_email)].filter((e) => e && e !== customerEmail))),
+            to: [invoiceEmail],
+            cc: Array.from(new Set([loc.email, str(inquiry.location_email)].filter((e) => e && e !== invoiceEmail))),
             reply_to: loc.email,
             subject: await codedSubject(service, `${DOC_LABEL[invoiceKind]} von SLT Rental – ${invoiceNumber}`, { table, id: inquiry.id }),
             html: emailHtml.replace("</div></body>", `${feedbackHtml}</div></body>`),

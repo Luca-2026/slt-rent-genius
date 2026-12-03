@@ -1,6 +1,6 @@
-# Prepared invoice recipient fix (not deployed)
+# Invoice recipient fix (activated 2026-12-03)
 
-The current B2B profile billing address is resolved through explicit profile/CRM/order IDs for inquiry invoice and credit-note mail. Historical invoice/PDF contact snapshots are preserved. Failed lookups block sends. Do not copy into deployed functions without explicit activation approval.
+The current B2B profile billing address is resolved through explicit profile/CRM/order IDs for inquiry invoice and credit-note mail. Historical invoice/PDF contact snapshots are preserved. Failed lookups block sends. The owner explicitly approved activation on 2026-12-03; the deployed entrypoints and shared helper exactly match these tested staged sources.
 
 ## Reproduce checks
 

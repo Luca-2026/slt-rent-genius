@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveInvoiceRecipient } from "../../docs/prepared/invoice-email-routing/_shared/invoice-recipient";
+import { resolveInvoiceRecipient } from "../../supabase/functions/_shared/invoice-recipient";
 
 function database(rows: Record<string, Record<string, unknown>>, failure?: string) {
   const from = vi.fn((table: string) => ({
