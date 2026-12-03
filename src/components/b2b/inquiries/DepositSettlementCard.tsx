@@ -325,6 +325,7 @@ export function DepositSettlementCard({ inquiry, staffName, canMarkStripePayout,
         <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
       {problem && <p className="text-xs text-destructive">{problem}</p>}
+      {!problem && result.refund > 0 && payout === "transfer" && notes.trim().length < 3 && <p className="text-xs text-destructive">Bitte zuerst den Banknachweis eintragen (z. B. Datum und Verwendungszweck der Überweisung, mind. 3 Zeichen) – erst dann lässt sich „Abrechnen“ klicken.</p>}
       <Button onClick={settle} disabled={!!problem || busy || (result.refund > 0 && payout === "transfer" && notes.trim().length < 3)} className="w-full sm:w-auto">
         {busy ? "Wird abgerechnet …" : "Abrechnen"}
       </Button>
