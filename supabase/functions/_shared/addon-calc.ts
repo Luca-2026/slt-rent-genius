@@ -61,6 +61,12 @@ export function calendarDaysInclusive(start?: string | null, end?: string | null
   return Math.round((tb - ta) / 86_400_000) + 1;
 }
 
+/** Tage je Einheit für Versicherungen: Pauschalzeilen (Wochenende, Woche, Event)
+ *  gelten als ein Satz über den gesamten Kalenderzeitraum der Position. */
+export function insuranceDaysPerUnit(line: { unit?: string | null; rental_start?: string | null; rental_end?: string | null }): number | null {
+  return daysPerUnit(line.unit) ?? calendarDaysInclusive(line.rental_start, line.rental_end);
+}
+
 /** Ist "gesamte Mietdauer" für diese Position sinnvoll? (nur zeitbasierte Einheiten) */
 export function supportsFullPeriod(ctx: Pick<AddonLineContext, "days_per_unit">): boolean {
   return ctx.days_per_unit !== null;

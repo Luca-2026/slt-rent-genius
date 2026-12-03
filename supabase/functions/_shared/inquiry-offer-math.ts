@@ -3,7 +3,7 @@
  * tested both from Deno and from the frontend test suite.
  */
 
-import { computeAddonAmount, daysPerUnit, describeAddon, type AddonBasis, type AddonPriceType } from "./addon-calc.ts";
+import { computeAddonAmount, daysPerUnit, insuranceDaysPerUnit, describeAddon, type AddonBasis, type AddonPriceType } from "./addon-calc.ts";
 import { normalizeOfferLogistics, offerInsurancePeriod, type OfferLogistics } from "./offer-logistics.ts";
 import { withoutOfferDates } from "./undated-offer.ts";
 
@@ -235,7 +235,7 @@ function normalizeAddons(
           {
             articles,
             duration: Math.max(1, line.quantity / articles),
-            days_per_unit: daysPerUnit(line.unit),
+            days_per_unit: insuranceDaysPerUnit(line),
             unit_price: line.unit_price,
             discount_percent: line.discount_percent,
           },
