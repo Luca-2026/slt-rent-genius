@@ -116,8 +116,8 @@ export function DepositSettlementCard({ inquiry, staffName, canMarkStripePayout,
   const patch = (i: number, p: Partial<SettlementDeduction>) => setDeductions((d) => d.map((x, j) => (j === i ? { ...x, ...p } : x)));
 
   const settle = async () => {
-    if (problem || busy || (result.refund > 0 && payout === "transfer" && notes.trim().length < 3)) return;
-    if (!window.confirm(`Kaution jetzt abrechnen? ${result.refund > 0 ? `Kautionserstattung ${formatEuro(result.refund)}${payout === "stripe" ? " – wird sofort über Stripe auf die ursprüngliche Zahlung erstattet" : " – damit bestätigst du die tatsächlich ausgeführte Auszahlung"}` : result.due > 0 ? `Nachzahlung ${formatEuro(result.due)}` : "Saldo 0 €"}. Mietguthaben wird separat erstattet. Danach ist die Abrechnung gesperrt.`)) return;
+    if (problem || busy) return;
+    if (!window.confirm(`Kaution jetzt abrechnen? ${result.refund > 0 ? `Kautionserstattung ${formatEuro(result.refund)}${payout === "stripe" ? " – wird sofort über Stripe auf die ursprüngliche Zahlung erstattet" : payout === "transfer" ? " – die Überweisung wird angestoßen und erscheint im Tagesbericht um 18 Uhr" : " – damit bestätigst du die tatsächlich ausgeführte Auszahlung"}` : result.due > 0 ? `Nachzahlung ${formatEuro(result.due)}` : "Saldo 0 €"}. Mietguthaben wird separat erstattet. Danach ist die Abrechnung gesperrt.`)) return;
     setBusy(true);
     try {
       const { error: rpcErr } = await supabase.rpc("settle_deposit", {
@@ -137,7 +137,7 @@ export function DepositSettlementCard({ inquiry, staffName, canMarkStripePayout,
         const { data: saved } = await supabase.from("deposit_settlements").select("*").eq("rental_inquiry_id", inquiry.id).maybeSingle();
         if (saved) { setBusy(false); await executeStripePayout(saved as Row); onDone(); return; }
       }
-      toast({ title: "Kaution abgerechnet", description: result.refund > 0 ? `Kautionserstattung ${formatEuro(result.refund)} – ${PAYOUT_LABEL[payout]} · ${payout === "stripe" ? "Auszahlung noch offen" : "tatsächliche Auszahlung bestätigt"}` : result.due > 0 ? `Nachzahlung ${formatEuro(result.due)} kommt auf die Schlussrechnung` : "Saldo ausgeglichen" });
+      toast({ title: "Kaution abgerechnet", description: result.refund > 0 ? `Kautionserstattung ${formatEuro(result.refund)} – ${PAYOUT_LABEL[payout]} · ${payout === "stripe" ? "Auszahlung noch offen" : payout === "transfer" ? "Überweisung angestoßen – steht im Tagesbericht um 18 Uhr" : "tatsächliche Auszahlung bestätigt"}` : result.due > 0 ? `Nachzahlung ${formatEuro(result.due)} kommt auf die Schlussrechnung` : "Saldo ausgeglichen" });
       await load();
       onDone();
     } catch (e) {
@@ -313,20 +313,19 @@ export function DepositSettlementCard({ inquiry, staffName, canMarkStripePayout,
             <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="cash">Bar (heute ausgezahlt)</SelectItem>
-              <SelectItem value="transfer">Überweisung (tatsächlich ausgeführt)</SelectItem>
+              <SelectItem value="transfer">Überweisung (Zahlung anstoßen)</SelectItem>
               {hasStripePayment && <SelectItem value="stripe">Stripe – ursprüngliches Zahlungsmittel</SelectItem>}
             </SelectContent>
           </Select>
-          {payout === "transfer" && <p className="mt-1 text-xs text-muted-foreground">Abrechnen bestätigt die Auszahlung als erfolgt. Nur veranlasste oder noch ausstehende Überweisungen nicht bestätigen.</p>}
+          {payout === "transfer" && <p className="mt-1 text-xs text-muted-foreground">Abrechnen stößt die Überweisung an: Sie erscheint im täglichen Bericht um 18 Uhr, damit Benedikt sie ausführt.</p>}
         </div>
       )}
       <div>
-        <Label className="text-xs">{result.refund > 0 && payout === "transfer" ? "Banknachweis / Referenz (erforderlich)" : "Notiz (optional)"}</Label>
+        <Label className="text-xs">Notiz (optional)</Label>
         <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
       {problem && <p className="text-xs text-destructive">{problem}</p>}
-      {!problem && result.refund > 0 && payout === "transfer" && notes.trim().length < 3 && <p className="text-xs text-destructive">Bitte zuerst den Banknachweis eintragen (z. B. Datum und Verwendungszweck der Überweisung, mind. 3 Zeichen) – erst dann lässt sich „Abrechnen“ klicken.</p>}
-      <Button onClick={settle} disabled={!!problem || busy || (result.refund > 0 && payout === "transfer" && notes.trim().length < 3)} className="w-full sm:w-auto">
+      <Button onClick={settle} disabled={!!problem || busy} className="w-full sm:w-auto">
         {busy ? "Wird abgerechnet …" : "Abrechnen"}
       </Button>
       {result.deductionsGross > 0 && (

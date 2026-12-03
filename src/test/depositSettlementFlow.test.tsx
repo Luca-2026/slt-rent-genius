@@ -96,10 +96,9 @@ it("failed document reads cannot be treated as an empty refundable settlement",a
   state.failRead=true;open();await screen.findByRole('button',{name:'Erneut prüfen'});
   expect(screen.queryByRole('button',{name:'Abrechnen'})).toBeNull();expect(rpc).not.toHaveBeenCalled();expect(invoke).not.toHaveBeenCalled();
 });
-it("a manual transfer cannot be confirmed without its bank reference",async()=>{
+it("a transfer payout is initiated without a bank reference",async()=>{
   state.saved=null;
   render(<DepositSettlementCard inquiry={{...inquiry,offer_total_gross:193.92,offer_payload:{deposit:500},payments:[{amount:713.32,label:'Banküberweisung'}]}} staffName="Fixture" canMarkStripePayout onDone={vi.fn()} showRentalRefunds={false}/>);
-  const button=await screen.findByRole('button',{name:'Abrechnen'});expect(button).toBeDisabled();
-  fireEvent.change(screen.getByRole('textbox'),{target:{value:'Bankbeleg Fixture'}});expect(button).toBeEnabled();
-  fireEvent.click(button);await waitFor(()=>expect(rpc).toHaveBeenCalledWith('settle_deposit',expect.objectContaining({_expected_balance:500,_payout_method:'transfer',_notes:'Bankbeleg Fixture'})));
+  const button=await screen.findByRole('button',{name:'Abrechnen'});expect(button).toBeEnabled();
+  fireEvent.click(button);await waitFor(()=>expect(rpc).toHaveBeenCalledWith('settle_deposit',expect.objectContaining({_expected_balance:500,_payout_method:'transfer'})));
 });

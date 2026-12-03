@@ -44,3 +44,5 @@
 - Quantity availability preserves accepted orders and noncancelled confirmed orders per item period on Berlin dates; unconfirmed offers do not book stock. Active statement guards and confirm-time validation serialize CMS bindings by sorted product UUID with fresh READ COMMITTED reads; linked reservations self-exclude. CMS-quantity "order from" remains disabled.
 - Kautionsabrechnung rundet über round2 in src/lib/depositSettlement.ts exakt wie PostgreSQL numeric (halb weg von 0, ohne Gleitkomma-Drift), sonst lehnt settle_deposit die Abrechnung als Betragsabweichung ab.
 - Machine insurance on flat weekend/week/event lines uses the line's inclusive calendar days as days_per_unit (client lineContext, server insuranceDaysPerUnit in addon-calc), so full_period insurance stays valid on flat tariffs.
+- Deposit transfer payouts are initiated by settling (no bank proof); the 18:00 deposit-refund-digest lists them so the owner executes them.
+- Deposit transfer payouts are initiated by settling (no bank proof); the 18:00 deposit-refund-digest lists them so the owner executes them.
