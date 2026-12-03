@@ -261,12 +261,15 @@ Deno.serve(async (req: Request) => {
     const linkColumn = inquiryType === "rental" ? "rental_inquiry_id" : "sales_inquiry_id";
     let installmentNumber: number | null = null;
     let deductions: InstallmentDeduction[] = [];
+    // „Schlussrechnung“ nur, wenn zuvor Abschlagsrechnungen geschrieben wurden – sonst „Rechnung“.
+    let hasInstallmentInvoices = false;
     if (invoiceKind === "installment" || invoiceKind === "final") {
       const { data: prior } = await service
         .from("inquiry_invoices")
         .select("id, invoice_number, invoice_kind, invoice_date, status, net_amount, vat_amount, gross_amount, credited_amount, installment_number")
         .eq(linkColumn, inquiryId);
       const priorRows = (prior ?? []) as InstallmentInvoiceRow[];
+      hasInstallmentInvoices = priorRows.some((r) => r.invoice_kind === "installment");
       if (invoiceKind === "installment") {
         installmentNumber = nextInstallmentNumber(priorRows);
         let net = Math.round((Number(body.installment_net) || 0) * 100) / 100;
@@ -359,6 +362,7 @@ Deno.serve(async (req: Request) => {
       items,
       deliveryCostDelivery + deliveryCostReturn + setupCost + dismantleCost + returnLocationCost,
     );
+    const displayKind = invoiceKind === "final" && !hasInstallmentInvoices ? "invoice" : invoiceKind;
     if (invoiceKind === "final") {
       // Sind alle Leistungen schon per Abschlag bezahlt, darf die Schlussrechnung 0 € betragen.
       if (totals.netAmount < 0) {
@@ -662,7 +666,7 @@ Deno.serve(async (req: Request) => {
       extraFields: invoiceExtraFields(inquiry.offer_payload, body.extra_fields),
       depositSettlement: depositInfo ?? undefined,
       orderCode: (inquiry as { order_code?: string | null }).order_code ?? null,
-      documentType: invoiceKind,
+      documentType: displayKind,
       hideItemPrices: inquiryType === "rental" && offerPayloadForGroups.hide_item_prices === true,
       priceGroups: Array.isArray(offerPayloadForGroups.groups) ? offerPayloadForGroups.groups.map((g) => ({ id: String(g.id), name: String(g.name ?? "") })) : undefined,
       businessType: inquiryType,
@@ -708,7 +712,7 @@ Deno.serve(async (req: Request) => {
       .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
       .replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue").replace(/ß/g, "ss")
       .replace(/[^a-zA-Z0-9_\- ]/g, "_").replace(/\s+/g, "_");
-    const fileName = `${DOC_LABEL[invoiceKind]}_SLTRental_${invoiceNumber}_${safeName}.pdf`;
+    const fileName = `${DOC_LABEL[displayKind]}_SLTRental_${invoiceNumber}_${safeName}.pdf`;
     const filePath = `inquiry-invoices/${inquiryType}/${inquiry.id}/${fileName}`;
 
     const { error: uploadError } = await service.storage
@@ -766,14 +770,14 @@ Deno.serve(async (req: Request) => {
       ? (PAYMENT_EMAIL_DU[paymentTerms] ?? PAYMENT_EMAIL_DU.net_14)
       : (PAYMENT_EMAIL[paymentTerms] ?? PAYMENT_EMAIL.net_14);
 
-    const headline = `${t("Deine", "Ihre")} ${DOC_LABEL[invoiceKind]} ${invoiceNumber}`;
+    const headline = `${t("Deine", "Ihre")} ${DOC_LABEL[displayKind]} ${invoiceNumber}`;
 
     const greetingName = (customerName || "").trim();
     const intro = invoiceKind === "supplement"
       ? `vielen Dank, dass ${t("du die Miete bei uns verlängert hast. Anbei erhältst du", "Sie die Miete bei uns verlängert haben. Anbei erhalten Sie")} den Nachtrag${parentInvoiceNumber ? ` zur Rechnung ${escapeHtml(parentInvoiceNumber)}` : ""} mit den zusätzlichen Leistungen.`
       : invoiceKind === "installment"
       ? `vielen Dank für die laufende Zusammenarbeit. Anbei ${t("erhältst du", "erhalten Sie")} die ${installmentNumber}. Abschlagsrechnung zu unserem Auftrag${sourceOfferNumber ? ` ${escapeHtml(sourceOfferNumber)}` : ""}. Der Abschlag wird später in der Schlussrechnung verrechnet.`
-      : invoiceKind === "final"
+      : displayKind === "final"
       ? `herzlichen Dank für ${t("deinen Auftrag. Anbei erhältst du", "Ihren Auftrag. Anbei erhalten Sie")} die Schlussrechnung${sourceOfferNumber ? ` zu unserem Auftrag ${escapeHtml(sourceOfferNumber)}` : ""}.${deductions.length ? ` ${t("Deine", "Ihre")} ${deductions.length === 1 ? "Abschlagsrechnung ist" : `${deductions.length} Abschlagsrechnungen sind`} darin bereits abgezogen.` : ""}`
       : t("herzlichen Dank für deinen Auftrag und das Vertrauen in SLT Rental – es hat uns gefreut, dich mit unserer Technik zu unterstützen. Anbei findest du deine Rechnung als PDF.",
           "herzlichen Dank für Ihren Auftrag und das Vertrauen in SLT Rental – es hat uns gefreut, Sie mit unserer Technik zu unterstützen. Anbei finden Sie Ihre Rechnung als PDF.");
@@ -965,7 +969,7 @@ Deno.serve(async (req: Request) => {
             to: [invoiceEmail],
             cc: Array.from(new Set([loc.email, str(inquiry.location_email)].filter((e) => e && e !== invoiceEmail))),
             reply_to: loc.email,
-            subject: await codedSubject(service, `${DOC_LABEL[invoiceKind]} von SLT Rental – ${invoiceNumber}`, { table, id: inquiry.id }),
+            subject: await codedSubject(service, `${DOC_LABEL[displayKind]} von SLT Rental – ${invoiceNumber}`, { table, id: inquiry.id }),
             html: emailHtml.replace("</div></body>", `${feedbackHtml}</div></body>`),
             attachments: [{ filename: fileName, content: encodeBase64(pdfBytes) }],
           }),

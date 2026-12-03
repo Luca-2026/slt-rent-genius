@@ -831,7 +831,7 @@ export function InquiryDetailPanel({ table, inquiryType, inquiry, defaultItems, 
           <div className="font-semibold">Rechnungen zu diesem {inquiryType === "rental" ? "Mietvorgang" : "Vorgang"}</div>
           {invoices.map((inv) => (
             <div key={inv.id} className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">{KIND_LABEL[inv.invoice_kind] ?? "Rechnung"} {inv.invoice_number}</span>
+              <span className="font-medium">{(inv.invoice_kind === "final" && !invoices.some((x) => x.invoice_kind === "installment") ? "Rechnung" : KIND_LABEL[inv.invoice_kind]) ?? "Rechnung"} {inv.invoice_number}</span>
               <span className="text-muted-foreground">
                 {inv.invoice_date ? new Date(inv.invoice_date).toLocaleDateString("de-DE") : "—"}
                 {inv.gross_amount != null && ` · ${formatEuro(Number(inv.gross_amount))} brutto`}
@@ -911,7 +911,7 @@ export function InquiryDetailPanel({ table, inquiryType, inquiry, defaultItems, 
         {editorOpen && <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="font-semibold text-sm">
-            {docMode === "amendment" ? "Auftragsbestätigung bearbeiten" : docMode === "offer" ? "Angebot erstellen" : docMode === "revise" ? `Angebot ${inquiry.offer_number} überarbeiten` : docMode === "final" ? "Schlussrechnung erstellen" : docMode === "order" ? "Auftragsbestätigung erstellen" : docMode === "deposit" ? "Kautionsabrechnung" : "Rechnung erstellen"}
+            {docMode === "amendment" ? "Auftragsbestätigung bearbeiten" : docMode === "offer" ? "Angebot erstellen" : docMode === "revise" ? `Angebot ${inquiry.offer_number} überarbeiten` : docMode === "final" && invoices.some((inv) => inv.invoice_kind === "installment") ? "Schlussrechnung erstellen" : docMode === "final" ? "Rechnung erstellen" : docMode === "order" ? "Auftragsbestätigung erstellen" : docMode === "deposit" ? "Kautionsabrechnung" : "Rechnung erstellen"}
           </div>
           <p className="text-xs text-muted-foreground">
             {docMode === "amendment" ? "Mündlich vereinbarte Änderungen erfassen. Originalangebot bleibt erhalten; anschließend neue AB senden, ohne neues Angebot." : docMode === "revise"
@@ -1012,6 +1012,7 @@ export function InquiryDetailPanel({ table, inquiryType, inquiry, defaultItems, 
           expectedRevision={Number((inquiry as Record<string, unknown>).order_revision ?? 0)}
           signBookingPayload={(inquiry.offer_payload as Record<string, unknown> | null)?.direct_booking ? inquiry.offer_payload as Record<string, unknown> : null}
           invoiceKind={docMode === "final" ? "final" : "invoice"}
+          finalHasInstallments={invoices.some((inv) => inv.invoice_kind === "installment")}
           staffName={actorName}
           disabled={busy}
           stickyActions={layout === "page"}

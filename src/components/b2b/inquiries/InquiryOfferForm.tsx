@@ -335,6 +335,8 @@ interface Props {
   expectedRevision?: number;
   signBookingPayload?: Record<string, unknown> | null;
   invoiceKind?: "invoice" | "supplement" | "final";
+  /** „Schlussrechnung“ nur nach Abschlagsrechnungen, sonst „Rechnung“. */
+  finalHasInstallments?: boolean;
   parentInvoiceId?: string | null;
   parentInvoiceNumber?: string | null;
   /** Vorbelegter Leistungszeitraum (YYYY-MM-DD). */
@@ -429,6 +431,7 @@ export function InquiryOfferForm({
   expectedRevision = 0,
   signBookingPayload = null,
   invoiceKind = "invoice",
+  finalHasInstallments,
   parentInvoiceId = null,
   parentInvoiceNumber = null,
   defaultServicePeriod,
@@ -1545,7 +1548,7 @@ export function InquiryOfferForm({
     setSending(false);
     sendLock.current = false;
 
-    const docLabel = isAmendment ? "Auftragsänderung" : isSupplement ? "Nachtrag" : invoiceKind === "final" && isInvoice ? "Schlussrechnung" : isInvoice ? "Rechnung" : "Angebot";
+    const docLabel = isAmendment ? "Auftragsänderung" : isSupplement ? "Nachtrag" : invoiceKind === "final" && isInvoice && finalHasInstallments !== false ? "Schlussrechnung" : isInvoice ? "Rechnung" : "Angebot";
     if (error || (data as any)?.error) {
       toast({
         title: `${docLabel} konnte nicht gesendet werden`,

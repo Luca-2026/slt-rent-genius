@@ -46,3 +46,4 @@
 - Machine insurance on flat weekend/week/event lines uses the line's inclusive calendar days as days_per_unit (client lineContext, server insuranceDaysPerUnit in addon-calc), so full_period insurance stays valid on flat tariffs.
 - Deposit transfer payouts are initiated by settling (no bank proof); the 18:00 deposit-refund-digest lists them so the owner executes them.
 - Deposit transfer payouts are initiated by settling (no bank proof); the 18:00 deposit-refund-digest lists them so the owner executes them.
+- Invoice naming: kind "final" is labelled „Schlussrechnung" only when the order has installment invoices; otherwise PDF, mail and lists say „Rechnung" (kind stays final for deposit/settlement logic).
