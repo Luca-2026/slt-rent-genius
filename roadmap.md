@@ -1,6 +1,6 @@
 # Roadmap (Paket 2A Korrektur & Release-Abnahme, 29.11.2026)
 - [x] Firmenname im Geschäftskunden-Anfrageabschluss ergänzt; 17 Tests, Tablet-/Smartphone-Abschluss mit abgefangenem Versand und Deno-Prüfung bestanden.
-- [ ] Firmenname: vorbereitete Übernahme in rental_inquiries.company_name und Mitarbeiter-E-Mail aktivieren – wartet auf ausdrückliche Aktivierungsfreigabe.
+- [x] Firmenname: ausdrücklich freigegebene Übernahme am 05.12.2026 aktiviert; 22 Tests und Deno-Prüfung bestanden, send-inquiry-email deployed, sicherer Live-GET liefert 405 ohne Anfrage/E-Mail; Rollback-Fassung gesichert. Formular separat veröffentlichen.
 - [x] Rechnungs-E-Mail Miete/Verkauf: Ursache lesend bestätigt; Korrektur vorbereitet, 42 Tests + 8 isolierte Versandprüfungen + 2 Deno-Prüfungen bestanden; Bericht docs/rechnungs-email-pruefbericht-2026-12-03.md.
 - [x] Rechnungs-E-Mail: ausdrücklich freigegebene Korrektur am 03.12.2026 aktiviert; 42 Tests + 8 isolierte Versandprüfungen bestanden, beide Funktionen deployed und ohne Versand live erreichbar; keine echten E-Mails versendet.
 - [x] Kalenderfehler Schildermiete (30.11.): reproduziert, begrenzte vollständige Abfragen, 186 Regressionen + 5 Browserabläufe bestanden; Bericht docs/schilderkalender-fehlerbericht-2026-11-30.md (keine Buchung/Veröffentlichung)

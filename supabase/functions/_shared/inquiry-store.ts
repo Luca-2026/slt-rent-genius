@@ -60,6 +60,7 @@ export interface RentalInquiryInput {
   delivery_postal_code?: string | null;
   delivery_city?: string | null;
   setup_service_requested?: boolean;
+  company_name?: string | null;
   customer_name?: string | null;
   customer_email?: string | null;
   customer_phone?: string | null;
@@ -96,6 +97,7 @@ export async function saveRentalInquiry(input: RentalInquiryInput): Promise<stri
     delivery_postal_code: input.delivery_postal_code ?? null,
     delivery_city: input.delivery_city ?? null,
     setup_service_requested: !!input.setup_service_requested,
+    ...(input.company_name !== undefined ? { company_name: input.company_name } : {}),
     customer_name: input.customer_name ?? null,
     customer_email: input.customer_email ?? null,
     customer_phone: input.customer_phone ?? null,

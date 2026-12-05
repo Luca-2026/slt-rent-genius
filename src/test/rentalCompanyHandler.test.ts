@@ -4,9 +4,9 @@ import { z } from "zod";
 import ts from "typescript";
 import { validPublicRentalPeriod } from "../../supabase/functions/_shared/public-rental-period";
 
-// Execute the prepared handler with all network, storage and mail dependencies intercepted.
+// Execute the active handler with all network, storage and mail dependencies intercepted.
 it("speichert Geschäftsfirma getrennt vom Kontakt und verwirft sie bei Privatkunden", async () => {
-  const source = readFileSync("docs/prepared/rental-company-name/send-inquiry-email/index.ts", "utf8").replace(/^import .*;\n/gm, "");
+  const source = readFileSync("supabase/functions/send-inquiry-email/index.ts", "utf8").replace(/^import .*;\n/gm, "");
   const js = ts.transpile(source, { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None });
   const saves: Record<string, unknown>[] = [];
   const mails: { html: string }[] = [];
@@ -38,4 +38,25 @@ it("speichert Geschäftsfirma getrennt vom Kontakt und verwirft sie bei Privatku
   expect(saves[1].company_name).toBeNull();
   expect(mails[0].html).toContain("Muster GmbH &amp; Co. KG");
   expect(mails[1].html).not.toContain("Muster GmbH");
+});
+
+it("übernimmt den Firmennamen bis zum Datenbank-Insert ohne andere Aufrufer zu ändern", async () => {
+  const source = readFileSync("supabase/functions/_shared/inquiry-store.ts", "utf8").replace(/^import .*;\n/gm, "");
+  const js = ts.transpile(source, { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS });
+  const rows: Record<string, unknown>[] = [];
+  const createClient = () => ({ from: (table: string) => ({ insert: (row: Record<string, unknown>) => {
+    expect(table).toBe("rental_inquiries");
+    rows.push(row);
+    return { select: () => ({ single: async () => ({ data: { id: "synthetic" }, error: null }) }) };
+  } }) });
+  const exports: { saveRentalInquiry?: (input: Record<string, unknown>) => Promise<string | null> } = {};
+  new Function("exports", "createClient", "Deno", js)(exports, createClient, { env: { get: () => "isolated-not-a-secret" } });
+  const save = exports.saveRentalInquiry;
+  if (!save) throw new Error("Store not registered");
+  await save({ company_name: "Muster GmbH & Co. KG", customer_name: "Max Muster", customer_kind: "business" });
+  await save({ company_name: null, customer_name: "Max Muster" });
+  await save({ customer_name: "Legacy Kontakt" });
+  expect(rows[0]).toMatchObject({ company_name: "Muster GmbH & Co. KG", customer_name: "Max Muster" });
+  expect(rows[1].company_name).toBeNull();
+  expect(rows[2]).not.toHaveProperty("company_name");
 });

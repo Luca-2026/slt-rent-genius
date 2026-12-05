@@ -17,6 +17,7 @@ import { BANK_DISCOUNT_TERMS } from "../_shared/bank-transfer-discount.ts";
 const cartLineSchema = z.object({ id: z.string().min(1).max(100), product_slug: z.string().min(1).max(200), product_name: z.string().min(1).max(200), location: z.enum(["krefeld", "bonn", "muelheim"]), quantity: z.number().int().min(1).max(9999), start_date: z.string(), end_date: z.string(), start_time: z.string(), end_time: z.string(), selected_addons: z.array(z.string().max(60)).max(10), use_saturday: z.boolean(), use_sunday: z.boolean() }).refine(validPublicRentalPeriod);
 const cartSchema = z.object({
   cartRequestId: z.string().uuid(), cartExpiresAt: z.number().finite(), bankDiscountShown: z.boolean().optional(), items: z.array(cartLineSchema).min(1).max(30),
+  companyName: z.string().trim().max(200).optional(),
   name: z.string().trim().min(2).max(200), email: z.string().trim().email().max(180).transform(value => value.toLowerCase()),
   phone: z.string().trim().max(50).refine(value => value.replace(/\D/g, "").length >= 6),
   street: z.string().trim().min(1).max(200), postalCode: z.string().trim().min(1).max(20), city: z.string().trim().min(1).max(100),
@@ -66,6 +67,7 @@ serve(async (req) => {
       locationPhone,
       locationAddress,
       name,
+      companyName,
       email,
       phone,
       street,
@@ -246,6 +248,7 @@ serve(async (req) => {
       delivery_postal_code: deliveryPostalCode ?? null,
       delivery_city: deliveryCity ?? null,
       setup_service_requested: !!setupServiceRequested,
+      company_name: customerKind === "business" ? companyName?.trim() || null : null,
       customer_name: name ?? null,
       customer_email: email ?? null,
       customer_phone: phone ?? null,
@@ -282,6 +285,7 @@ serve(async (req) => {
     const e = {
       productName: escapeHtml(productName),
       locationName: escapeHtml(locationName),
+      companyName: customerKind === "business" ? escapeHtml(companyName) : "",
       name: escapeHtml(name),
       email: escapeHtml(email),
       phone: escapeHtml(phone || "nicht angegeben"),
@@ -348,6 +352,7 @@ serve(async (req) => {
     <h3 style="color: #374151;">Kontaktdaten</h3>
     ${inquiryDiscount ? `<p>${escapeHtml(BANK_DISCOUNT_TERMS)}</p>` : ""}
     <table style="width: 100%; border-collapse: collapse;">
+      ${e.companyName ? `<tr><td style="padding: 4px 0; color: #6b7280;">Firma:</td><td style="padding: 4px 0;">${e.companyName}</td></tr>` : ""}
       <tr><td style="padding: 4px 0; color: #6b7280; width: 100px;">Name:</td><td style="padding: 4px 0; font-weight: 500;">${e.name}</td></tr>
       <tr><td style="padding: 4px 0; color: #6b7280;">E-Mail:</td><td style="padding: 4px 0;"><a href="mailto:${e.email}" style="color: #f97316;">${e.email}</a></td></tr>
       <tr><td style="padding: 4px 0; color: #6b7280;">Telefon:</td><td style="padding: 4px 0;">${e.phone}</td></tr>
